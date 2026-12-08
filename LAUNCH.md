@@ -32,26 +32,42 @@ Live-site baseline, Squarespace Analytics 27 Aug - 25 Nov 2026: 3,044 visits, 2,
 - [ ] Complete one intro-offer purchase per studio. Confirm the payment, the confirmation email and the booking in Mindbody.
 - [ ] Pop-up: submit a test lead per studio. Confirm PD Wise shows the contact (tags `website-intro-offer`, `studio-<slug>`, `no-purchase`) and an open opportunity in the **No Purchase** stage, and that the SMS arrives with a working link.
 
+## 2b. Hosting account (owner, before launch)
+- [ ] Vercel on the **Pro** plan (Settings > Billing). Hobby is non-commercial only.
+- [ ] 2FA on the Vercel and GitHub accounts.
+- [ ] A second owner on the Vercel team (business owner or a business email), and a spend limit (Settings > Billing).
+- [ ] PD Wise token stored as a **Sensitive** environment variable.
+
 ## 3. Vercel settings (Production environment)
 - [ ] `NEXT_PUBLIC_SITE_URL=https://www.reformdpilates.com.au` (or unset, which defaults to the same).
 - [ ] PD Wise (from PD): `PDWISE_TOKEN_<STUDIO>` (Private Integration token with contacts.write, opportunities.readonly, opportunities.write) and `PDWISE_LOCATION_ID_<STUDIO>` for CECIL_HILLS and KINGS_PARK (or un-suffixed if one sub-account). Optional `PDWISE_PIPELINE` / `PDWISE_STAGE` if the stage isn't literally "No Purchase".
 - [ ] PD Wise workflow: trigger on opportunity created in "No Purchase" (or tag `website-intro-offer`) and send the intro-offer SMS. The site creates the lead; PD Wise sends the text.
 - [ ] Optional: `CRM_WEBHOOK_URL` as a backup path, plus `INTRO_OFFER_SMS_URL_CECIL_HILLS` / `_KINGS_PARK` if PD supplies tracked links.
 - [ ] Optional: `INSTAGRAM_FEED_CECIL_HILLS` / `_KINGS_PARK`.
-- [ ] `NEXT_PUBLIC_META_PIXEL_ID=1571899406800868` in Production only (same pixel as the current site and the kpintro/chintro landing pages; keeps retargeting audiences filling). Check Events Manager shows PageView from the new domain on day one.
+- [ ] Meta Pixel: **off at launch** (decided 8 Dec). Checked the ad account: every active ad set and every pixel audience uses only the landing-page subdomains (chintro, kpintro, cecilbirthday, kingspark), never www. To add it later: `NEXT_PUBLIC_META_PIXEL_ID=1571899406800868` in Production, then redeploy; the privacy policy updates itself.
 - [ ] `NEXT_PUBLIC_GA4_ID=G-...` in **Production only** (previews stay out of the data). The site then sends: `generate_lead` (form or pop-up submitted), `intro_offer_checkout` (sent to a studio's Mindbody intro offer), `mindbody_click` (other Mindbody links), `phone_click`.
 - [ ] Leave `NEXT_PUBLIC_FEEDBACK_EMAIL` unset in Production (the feedback button is preview-only anyway).
 - [ ] Adobe Fonts kit `kkx7tho`: allowed domains include the production domain.
 
-## 4. Go live
-- [ ] Merge the PR into `main`.
-- [ ] Add `www.reformdpilates.com.au` (and the apex) to the Vercel project, then point DNS from Squarespace to Vercel.
-- [ ] Set `ALLOW_INDEXING=true` in Production and redeploy.
+## 4. Go live (target: Thursday 10 Dec 2026, morning)
+Go/no-go: test lead per studio lands in PD Wise as "No Purchase", and one $49 purchase per studio completes. Pre-launch check (8 Dec): 32 page views at iPhone 13 and 1440px, no console errors, overflow, broken images or dead links; 109/116 launch checks pass (the other 7 test the real domain and pass after DNS).
+- [ ] Owner checks the ClassPass ratings still read 4.9 (1,000+) Cecil Hills and 4.8 (500+) Kings Park; update `CLASSPASS_RATINGS` if not.
+- [ ] Merge the PR into `main` (owner's explicit go). Vercel builds Production.
+- [ ] Vercel > Settings > Environment Variables > Production: `ALLOW_INDEXING=true` (plus GA4 and PD Wise from section 3).
+- [ ] Vercel > Domains: add `www.reformdpilates.com.au` (primary) and `reformdpilates.com.au` (redirect to www). Note the DNS values Vercel shows.
+- [ ] Redeploy Production so the settings apply.
+- [ ] Squarespace > Domains > reformdpilates.com.au > DNS:
+  1. **Screenshot every record first.** That screenshot is the rollback.
+  2. Change **only** the website records: the `@` A records and the `www` CNAME, to the values Vercel shows. If they sit inside the "Squarespace Defaults" preset, remove that preset and add Vercel's records.
+  3. **Do not touch** `chintro`, `kpintro`, `kingspark`, `cecilbirthday` or any other subdomain: those are the live Meta ad landing pages. **Do not touch** MX or TXT records (email, verification). **Do not change nameservers.**
+- [ ] Wait for Vercel > Domains to show both domains as Valid with SSL issued (usually minutes).
 - [ ] Run `node scripts/verify-launch.mjs https://www.reformdpilates.com.au`. Every check must pass (includes the legacy redirects: /home, /book, /coming-soon, /cecil-hills, /kings-park, /pricing-cecil-hills, /pricing-kings-park).
 - [ ] GA4 > Reports > Realtime: open the site on your phone, tap a Mindbody link, and confirm the visit and `mindbody_click` appear. Submit one test lead and confirm `generate_lead` and `intro_offer_checkout`.
 - [ ] GA4 > Admin > Events: mark `generate_lead` and `intro_offer_checkout` as **key events** (they show up to mark once they've fired once).
 - [ ] Linktree: point the Instagram bio links straight at the new pages (`/studios/...`, `/schedule/...`) instead of relying on redirects.
-- [ ] Keep the Squarespace site available (unpublished, not deleted) for a few weeks in case you need to roll back.
+- [ ] Check the ad landing pages still load: chintro, kpintro (and cecilbirthday, kingspark if in use).
+- [ ] Keep the Squarespace site available (unpublished, not deleted) for 2-3 weeks. Keep the domain registration; cancel only the site plan after that.
+- **Rollback:** a bad deploy: Vercel > Deployments > previous one > Instant Rollback (seconds). A wider problem: restore the screenshotted DNS records (minutes, up to about an hour).
 
 ## 5. After launch
 - [ ] Google Search Console (already verified in 1c): submit `https://www.reformdpilates.com.au/sitemap.xml`, then watch Pages and 404 reports daily for two weeks. Any old URL with a 404 gets a redirect in `next.config.mjs`.
