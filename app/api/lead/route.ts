@@ -3,11 +3,14 @@ import { NextResponse } from "next/server";
 import { STUDIOS, type StudioSlug } from "@/lib/constants";
 import { normaliseAuMobile, normaliseEmail } from "@/lib/lead";
 import { pdwiseConfig, pushLeadToPdWise } from "@/lib/pdwise";
+import { pushLeadToRecovr, recovrToken } from "@/lib/recovr";
 
 /**
- * Intro-offer lead capture -> PD Wise CRM.
+ * Intro-offer lead capture -> CRM. The first one configured for the studio wins:
  *
- * 1. PD Wise API (preferred): upsert the contact and open an opportunity in the
+ * 0. Recovr API (the CRM Reformd is moving to): adds the lead and starts the
+ *    location's "Lead received" workflows, which send the SMS (see lib/recovr.ts).
+ * 1. PD Wise API: upsert the contact and open an opportunity in the
  *    studio pipeline's "No Purchase" stage (see lib/pdwise.ts for env vars).
  *    A PD Wise workflow on that stage / the `website-intro-offer` tag sends the SMS.
  * 2. CRM_WEBHOOK_URL (fallback): posts the lead to a PD Wise inbound webhook.
@@ -44,6 +47,18 @@ export async function POST(req: Request) {
   const offerUrl =
     process.env[`INTRO_OFFER_SMS_URL_${studio.slug.toUpperCase().replace("-", "_")}`] || studio.mindbody.introOfferUrl;
 
+  // 0. Recovr: lead + "Lead received" workflows
+  const recovr = recovrToken(studio.slug);
+  if (recovr) {
+    try {
+      await pushLeadToRecovr(recovr, { firstName, phone, email: email ?? undefined, studio, offerUrl, page });
+      return NextResponse.json({ ok: true });
+    } catch (err) {
+      console.error("Recovr lead push failed", err);
+      // fall through to PD Wise or the webhook, if set
+    }
+  }
+
   // 1. PD Wise API: contact + "No Purchase" opportunity
   const pdwise = pdwiseConfig(studio.slug);
   if (pdwise) {
@@ -58,7 +73,7 @@ export async function POST(req: Request) {
 
   // 2. Inbound webhook
   const webhook = process.env.CRM_WEBHOOK_URL;
-  if (!webhook) return NextResponse.json({ ok: false, fallback: true }, { status: pdwise ? 502 : 503 });
+  if (!webhook) return NextResponse.json({ ok: false, fallback: true }, { status: recovr || pdwise ? 502 : 503 });
 
   const payload = {
     first_name: firstName,

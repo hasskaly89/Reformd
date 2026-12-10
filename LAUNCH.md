@@ -30,7 +30,7 @@ Live-site baseline, Squarespace Analytics 27 Aug - 25 Nov 2026: 3,044 visits, 2,
 ## 2. Transactions (test with a real, approved customer account)
 - [ ] In a private/incognito window, open every pricing tile at both studios and confirm the product, price and terms Mindbody shows.
 - [ ] Complete one intro-offer purchase per studio. Confirm the payment, the confirmation email and the booking in Mindbody.
-- [ ] Pop-up: submit a test lead per studio. Confirm PD Wise shows the contact (tags `website-intro-offer`, `studio-<slug>`, `no-purchase`) and an open opportunity in the **No Purchase** stage, and that the SMS arrives with a working link.
+- [ ] Studio form and pop-up: submit a test lead per studio. Confirm it appears on that location's Recovr Leads board with source "Website ...", and that the Lead received SMS arrives with a working link.
 
 ## 2b. Hosting account (owner, before launch)
 - [ ] Vercel on the **Pro** plan (Settings > Billing). Hobby is non-commercial only.
@@ -40,7 +40,10 @@ Live-site baseline, Squarespace Analytics 27 Aug - 25 Nov 2026: 3,044 visits, 2,
 
 ## 3. Vercel settings (Production environment)
 - [ ] `NEXT_PUBLIC_SITE_URL=https://www.reformdpilates.com.au` (or unset, which defaults to the same).
-- [ ] PD Wise (from PD): `PDWISE_TOKEN_<STUDIO>` (Private Integration token with contacts.write, opportunities.readonly, opportunities.write) and `PDWISE_LOCATION_ID_<STUDIO>` for CECIL_HILLS and KINGS_PARK (or un-suffixed if one sub-account). Optional `PDWISE_PIPELINE` / `PDWISE_STAGE` if the stage isn't literally "No Purchase".
+- [ ] **Recovr (lead CRM, from 10 Dec):** in Recovr, an owner or manager opens **Account > API** at each studio's location and creates a personal access token with `clients:write` and `contact_details:read`. Add them in Vercel as `RECOVR_TOKEN_CECIL_HILLS` and `RECOVR_TOKEN_KINGS_PARK` (Production and Preview, **Sensitive**). Never paste them in chat. Leads then land on Recovr's Leads board as "Website studio page form" or "Website intro offer pop-up", with studio, page, offer link and consent in the answers.
+- [ ] Recovr: build a **Lead received** workflow per location that sends the intro-offer SMS (Recovr starts it once per new lead). Recovr then tracks each lead against Mindbody: new, visited, member.
+- [ ] Order the site tries: Recovr, then PD Wise, then `CRM_WEBHOOK_URL`. Remove the PD Wise variables once Recovr is confirmed working.
+- [ ] (Legacy) PD Wise (from PD): `PDWISE_TOKEN_<STUDIO>` (Private Integration token with contacts.write, opportunities.readonly, opportunities.write) and `PDWISE_LOCATION_ID_<STUDIO>` for CECIL_HILLS and KINGS_PARK (or un-suffixed if one sub-account). Optional `PDWISE_PIPELINE` / `PDWISE_STAGE` if the stage isn't literally "No Purchase".
 - [ ] PD Wise workflow: trigger on opportunity created in "No Purchase" (or tag `website-intro-offer`) and send the intro-offer SMS. The site creates the lead; PD Wise sends the text.
 - [ ] Optional: `CRM_WEBHOOK_URL` as a backup path, plus `INTRO_OFFER_SMS_URL_CECIL_HILLS` / `_KINGS_PARK` if PD supplies tracked links.
 - [ ] Optional: `INSTAGRAM_FEED_CECIL_HILLS` / `_KINGS_PARK`.
@@ -50,7 +53,7 @@ Live-site baseline, Squarespace Analytics 27 Aug - 25 Nov 2026: 3,044 visits, 2,
 - [ ] Adobe Fonts kit `kkx7tho`: allowed domains include the production domain.
 
 ## 4. Go live (target: Thursday 10 Dec 2026, morning)
-Go/no-go: test lead per studio lands in PD Wise as "No Purchase", and one $49 purchase per studio completes. Pre-launch check (8 Dec): 32 page views at iPhone 13 and 1440px, no console errors, overflow, broken images or dead links; 109/116 launch checks pass (the other 7 test the real domain and pass after DNS).
+Go/no-go: test lead per studio lands on the Recovr Leads board, and one $49 purchase per studio completes. Pre-launch check (8 Dec): 32 page views at iPhone 13 and 1440px, no console errors, overflow, broken images or dead links; 109/116 launch checks pass (the other 7 test the real domain and pass after DNS).
 - [ ] Owner checks the ClassPass ratings still read 4.9 (1,000+) Cecil Hills and 4.8 (500+) Kings Park; update `CLASSPASS_RATINGS` if not.
 - [ ] Merge the PR into `main` (owner's explicit go). Vercel builds Production.
 - [ ] Vercel > Settings > Environment Variables > Production: `ALLOW_INDEXING=true` (plus GA4 and PD Wise from section 3).
