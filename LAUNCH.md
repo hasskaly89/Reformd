@@ -3,7 +3,7 @@
 Everything here happens at or just before the switch from Squarespace. Until step 4, the live site is untouched.
 
 ## Owner to-do now (open as of 15 Dec)
-- [ ] **Vercel > reformd > Settings > Environment Variables:** add `NEXT_PUBLIC_GA4_ID` = `G-5CXZSXGN77`, **Production only**. No redeploy needed; it applies at the launch build.
+- [x] **Vercel:** `NEXT_PUBLIC_GA4_ID` = `G-5CXZSXGN77` added, Production only, type Config (15 Dec). No redeploy needed; it applies at the launch build.
 - [ ] GA4: add your own Google account as a second Administrator (section 1c).
 - [ ] Text Point Dot both Recovr lead webhook URLs, then email them `docs/Ad-pages-to-Recovr-webhook-setup.pdf` (section 1b).
 - [ ] Review both studios' welcome SMS workflows before switching them on (section 3).
@@ -56,7 +56,7 @@ Live-site baseline, Squarespace Analytics 27 Aug - 25 Nov 2026: 3,044 visits, 2,
 - [ ] Optional: `INTRO_OFFER_SMS_URL_CECIL_HILLS` / `_KINGS_PARK` for tracked offer links.
 - [ ] Optional: `INSTAGRAM_FEED_CECIL_HILLS` / `_KINGS_PARK`.
 - [ ] Meta Pixel: **off at launch** (decided 8 Dec). Checked the ad account: every active ad set and every pixel audience uses only the landing-page subdomains (chintro, kpintro, cecilbirthday, kingspark), never www. To add it later: `NEXT_PUBLIC_META_PIXEL_ID=1571899406800868` in Production, then redeploy; the privacy policy updates itself.
-- [ ] `NEXT_PUBLIC_GA4_ID=G-5CXZSXGN77` in **Production only** (previews stay out of the data). It isn't a secret. Not yet added in Vercel as of 15 Dec. The site then sends: `generate_lead` (form or pop-up submitted), `intro_offer_checkout` (sent to a studio's Mindbody intro offer), `mindbody_click` (other Mindbody links), `phone_click`.
+- [x] `NEXT_PUBLIC_GA4_ID=G-5CXZSXGN77` in **Production only** (previews stay out of the data), added 15 Dec as Config (not a secret). The site then sends: `generate_lead` (form or pop-up submitted), `intro_offer_checkout` (sent to a studio's Mindbody intro offer), `mindbody_click` (other Mindbody links), `phone_click`.
 - [ ] Leave `NEXT_PUBLIC_FEEDBACK_EMAIL` unset in Production (the feedback button is preview-only anyway).
 - [ ] Adobe Fonts kit `kkx7tho`: allowed domains include the production domain.
 
