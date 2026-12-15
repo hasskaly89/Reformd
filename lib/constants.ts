@@ -269,7 +269,7 @@ export const CLASS_FORMATS: ClassFormat[] = [
     name: "Balanced",
     tagline: "Your reformer class, refined. Precision, breath and control.",
     variants: ["Foundation", "Women"],
-    image: "/images/shoot/balanced-tabletop.jpg",
+    image: "/images/shoot/balanced-hands-on.jpg",
     beginner: true,
     availableAt: ["cecil-hills", "kings-park"],
   },
@@ -278,7 +278,7 @@ export const CLASS_FORMATS: ClassFormat[] = [
     name: "Dynamic",
     tagline: "High-intensity reformer, done properly.",
     variants: [],
-    image: "/images/shoot/dynamic-straps.jpg",
+    image: "/images/shoot/dynamic-kneeling-class.jpg",
     availableAt: ["cecil-hills", "kings-park"],
   },
   {
@@ -303,7 +303,7 @@ export const CLASS_FORMATS: ClassFormat[] = [
     name: "Recharge",
     tagline: "Slow down. Stretch, mobility and recovery.",
     variants: ["Deep Stretch"],
-    image: "/images/shoot/recharge-stretch.jpg",
+    image: "/images/shoot/recharge-strap-stretch.jpg",
     availableAt: ["cecil-hills", "kings-park"],
   },
 ];

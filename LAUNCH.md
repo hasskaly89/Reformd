@@ -15,6 +15,7 @@ Everything here happens at or just before the switch from Squarespace. Until ste
 - [ ] Cecil Hills map pin from the Google Business Profile (`lib/constants.ts`, `geo`).
 - [ ] Kings Park Lite contract code (`lib/constants.ts`, `contractIds`).
 - [ ] Photos, rights: written confirmation that Big Creativa's edits and the 19 Jan shoot are licensed for website use, and that every recognisable member/instructor has consented.
+- [ ] Photos, October Refresher shoot (taken 21 Oct 2026, Drive folder "OctoberRefresher", 147 images): same confirmation. Four are on the site since 15 Dec: Balanced (#78), Dynamic (#16), Recharge (#89), About instructor (#113). **#16 shows several class members**; if their consent can't be confirmed, swap it before launch. Studio not yet confirmed, so no suburb in alt text.
 - [x] Photos, Cecil Hills: wide studio image is DSC05704.jpg (owner-picked, 8 Nov), cropped to remove a delivery box. It predates opening (shelves empty); swap for a current wide shot when one exists.
 - [ ] Photos, gaps: Ignite jumpboard shot (current image is a lunge placeholder); creche playroom shot added 19 Nov (owner photo, tidied).
 - [ ] Photos, Kings Park wide in session: IMG_2117 (10 Feb shoot) is over the 10 MB Drive transfer limit; export it at about 3 MB if wanted.
