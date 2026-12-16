@@ -95,17 +95,19 @@ export function StudioDetail({ studio }: { studio: Studio }) {
               <br />
               {studio.suburb} {studio.state} {studio.postcode}
             </address>
-            <a
-              href={studio.mapsEmbed.replace("&output=embed", "")}
-              target="_blank"
-              rel="noreferrer"
-              className="mt-1 inline-block py-2.5 text-sm text-brown underline-offset-4 hover:underline"
-            >
-              Get directions →
-            </a>
-            <a href={`tel:${studio.phone.replace(/\s/g, "")}`} className="inline-block py-2 text-lg tabular text-brown">
-              {studio.phone}
-            </a>
+            <div className="mt-1 flex flex-col items-start">
+              <a
+                href={studio.mapsEmbed.replace("&output=embed", "")}
+                target="_blank"
+                rel="noreferrer"
+                className="py-2.5 text-sm text-brown underline-offset-4 hover:underline"
+              >
+                Get directions →
+              </a>
+              <a href={`tel:${studio.phone.replace(/\s/g, "")}`} className="py-2 text-lg tabular text-brown">
+                {studio.phone}
+              </a>
+            </div>
           </div>
 
           <div>
@@ -122,7 +124,11 @@ export function StudioDetail({ studio }: { studio: Studio }) {
 
           <div className="sm:col-span-2">
             <p className="eyebrow">Facilities</p>
-            <p className="mt-3 text-sm leading-relaxed">{studio.facilities.join(" · ")}</p>
+            <ul className="mt-3 space-y-1.5 text-sm">
+              {studio.facilities.map((f) => (
+                <li key={f}>{f}</li>
+              ))}
+            </ul>
           </div>
         </div>
       </section>

@@ -1,3 +1,4 @@
+import { ImageSlot } from "@/components/ui/image-slot";
 import { SectionHeading } from "@/components/ui/section-heading";
 import { FIRST_VISIT } from "@/lib/constants";
 
@@ -26,19 +27,27 @@ export function FirstVisit() {
     <section className="border-t border-brown/10 bg-cream">
       <div className="container-tight section">
         <SectionHeading eyebrow="Your first visit" title="First class? Here's what to expect." />
-        <ol className="mt-10 grid gap-x-10 border-t border-brown/15 sm:grid-cols-2 lg:grid-cols-4">
-          {STEPS.map((s, i) => (
-            <li key={s.title} className="flex gap-4 border-b border-brown/15 py-6 lg:flex-col lg:gap-3 lg:border-b-0">
-              <span className="font-display text-2xl leading-none text-brown/75 tabular" aria-hidden>
-                {String(i + 1).padStart(2, "0")}
-              </span>
-              <div>
-                <h3 className="text-lg md:text-xl">{s.title}</h3>
-                <p className="mt-1.5 text-sm text-charcoal/75">{s.body}</p>
-              </div>
-            </li>
-          ))}
-        </ol>
+        <div className="mt-10 grid gap-10 lg:grid-cols-12 lg:items-center lg:gap-12">
+          <ol className="grid gap-x-10 border-t border-brown/15 sm:grid-cols-2 lg:col-span-7">
+            {STEPS.map((s, i) => (
+              <li key={s.title} className="flex gap-4 border-b border-brown/15 py-6">
+                <span className="font-display text-2xl leading-none text-brown/75 tabular" aria-hidden>
+                  {String(i + 1).padStart(2, "0")}
+                </span>
+                <div>
+                  <h3 className="text-lg md:text-xl">{s.title}</h3>
+                  <p className="mt-1.5 text-sm text-charcoal/75">{s.body}</p>
+                </div>
+              </li>
+            ))}
+          </ol>
+          <ImageSlot
+            src="/images/shoot/first-visit-welcome.jpg"
+            alt="Two members being welcomed at the Reformd Pilates front desk"
+            className="lg:col-span-5"
+            sizes="(min-width: 1024px) 40vw, 100vw"
+          />
+        </div>
       </div>
     </section>
   );
