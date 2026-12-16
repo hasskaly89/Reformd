@@ -196,8 +196,8 @@ export const WOMENS_ONLY = {
   name: "Balanced | Women's Only",
   description:
     "Everything you love about Balanced | Foundation, in a space designed just for you. A dedicated women's reformer class that is welcoming, intentional and completely judgement-free. All levels welcome.",
-  /** Studios that run it. TODO(owner): confirm; studio FAQs and schema only mention it for listed studios. */
-  studios: [] as StudioSlug[],
+  /** Studios that run it (owner confirmed both, 16 Dec 2026). Drives studio FAQs and FAQPage schema. */
+  studios: ["cecil-hills", "kings-park"] as StudioSlug[],
 };
 
 /** Creche runs at both studios alongside the 8:30 and 9:30 classes */
