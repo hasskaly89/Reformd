@@ -191,6 +191,15 @@ export const FIRST_VISIT = {
   forSale: "Grip socks and towels",
 };
 
+/** Women's-only class. Wording from the owner's live Classes page (checked 16 Dec 2026). */
+export const WOMENS_ONLY = {
+  name: "Balanced | Women's Only",
+  description:
+    "Everything you love about Balanced | Foundation, in a space designed just for you. A dedicated women's reformer class that is welcoming, intentional and completely judgement-free. All levels welcome.",
+  /** Studios that run it. TODO(owner): confirm; studio FAQs and schema only mention it for listed studios. */
+  studios: [] as StudioSlug[],
+};
+
 /** Creche runs at both studios alongside the 8:30 and 9:30 classes */
 export const CRECHE = {
   days: "Monday to Friday",
@@ -268,7 +277,7 @@ export const CLASS_FORMATS: ClassFormat[] = [
     slug: "balanced",
     name: "Balanced",
     tagline: "Your reformer class, refined. Precision, breath and control.",
-    variants: ["Foundation", "Women"],
+    variants: ["Foundation", "Women's Only"],
     image: "/images/shoot/balanced-hands-on.jpg",
     beginner: true,
     availableAt: ["cecil-hills", "kings-park"],

@@ -8,6 +8,7 @@ import {
   SITE_NAME,
   SITE_URL,
   SOCIAL_LINKS,
+  WOMENS_ONLY,
   type Studio,
 } from "@/lib/constants";
 
@@ -69,6 +70,12 @@ export function studioFaqs(studio: Studio): { q: string; a: string }[] {
       a: `Book online through our ${studio.shortName} schedule. Bookings are handled by Mindbody, so you can manage them from your phone.`,
     },
   ];
+  if (WOMENS_ONLY.studios.includes(studio.slug)) {
+    faqs.splice(3, 0, {
+      q: `Are there women-only Pilates classes in ${studio.suburb}?`,
+      a: `Yes. ${WOMENS_ONLY.name} is a dedicated women's reformer class at Reformd ${studio.shortName}: welcoming, judgement-free and open to all levels. Check the ${studio.shortName} schedule for this week's times.`,
+    });
+  }
   if (studio.facilities.some((f) => /creche/i.test(f))) {
     faqs.splice(3, 0, {
       q: `Is there a creche at ${studio.shortName}?`,

@@ -8,6 +8,8 @@ import {
   SITE_NAME,
   SITE_URL,
   STUDIO_LIST,
+  STUDIOS,
+  WOMENS_ONLY,
 } from "@/lib/constants";
 
 /**
@@ -62,6 +64,10 @@ ${studios}
 Each class runs ${FIRST_VISIT.classMinutes} minutes on the reformer. [All classes](${url("/classes")})
 
 ${classes}
+
+### Women-only classes
+
+${WOMENS_ONLY.name}: ${WOMENS_ONLY.description}${WOMENS_ONLY.studios.length ? ` Runs at ${WOMENS_ONLY.studios.map((s) => STUDIOS[s].shortName).join(" and ")}.` : ""} [Details](${url("/classes#womens-only")})
 
 ## First visit
 

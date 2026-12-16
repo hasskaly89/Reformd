@@ -13,6 +13,7 @@ Judge every change by one question: does it help someone who typed a real query 
 | "reformer pilates price", "pilates intro offer" | `/pricing/[studio]` | Intro offer first, then weekly memberships, packs |
 | "pilates class times", "book pilates" | `/schedule/[studio]` | Live timetable, with a direct Mindbody fallback |
 | "reformer pilates for beginners" | Home (First Visit), studio FAQs | Start with Balanced, 50-minute classes, grip socks, arrive 10 min early |
+| "women only pilates", "ladies only reformer" | `/classes#womens-only` (+ studio FAQs once studios are confirmed) | Balanced \| Women's Only, who it suits, class times link |
 | "pilates with creche" | `/creche` | Days and times, $5 a session, free with Infinite |
 | "private pilates", "pilates party" | `/private-sessions` | 1:1 and 2:1, events, how to enquire |
 | Class names ("jumpboard pilates", "pilates strength") | `/classes#slug` | What the class is and who it suits |

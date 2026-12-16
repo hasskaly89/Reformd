@@ -4,13 +4,13 @@ import Link from "next/link";
 import { FirstVisit } from "@/components/sections/first-visit";
 import { PageHero } from "@/components/sections/page-hero";
 import { ImageSlot } from "@/components/ui/image-slot";
-import { CLASS_FORMATS, STUDIOS } from "@/lib/constants";
+import { CLASS_FORMATS, STUDIO_LIST, STUDIOS, WOMENS_ONLY } from "@/lib/constants";
 import { withOg } from "@/lib/meta";
 
 export const metadata: Metadata = withOg({
   title: "Classes",
   description:
-    "Reformer Pilates classes at Reformd: Balanced, Dynamic, Ignite, Lift and Recharge. Every level welcome.",
+    "Reformer Pilates classes at Reformd: Balanced, Dynamic, Ignite, Lift and Recharge, plus women-only Balanced classes. Every level welcome.",
   alternates: { canonical: "/classes" },
 });
 
@@ -61,6 +61,28 @@ export default function ClassesPage() {
               </div>
             </article>
           ))}
+        </div>
+      </section>
+
+      <section id="womens-only" className="scroll-mt-24 border-t border-brown/10 bg-cream">
+        <div className="container-tight section">
+          <div className="max-w-3xl">
+            <p className="eyebrow">Women&apos;s only</p>
+            <h2 className="mt-4 text-4xl md:text-5xl">Women-only reformer Pilates.</h2>
+            <p className="mt-5 text-lg leading-relaxed text-charcoal/80">
+              <strong className="font-semibold text-brown">{WOMENS_ONLY.name}.</strong>{" "}
+              {WOMENS_ONLY.description}
+            </p>
+            <div className="mt-8 flex flex-wrap gap-2">
+              {(WOMENS_ONLY.studios.length ? WOMENS_ONLY.studios : STUDIO_LIST.map((s) => s.slug)).map(
+                (slug) => (
+                  <Link key={slug} href={`/schedule/${slug}`} className="btn btn-sm btn-primary">
+                    {STUDIOS[slug].shortName} class times
+                  </Link>
+                ),
+              )}
+            </div>
+          </div>
         </div>
       </section>
       <FirstVisit />
