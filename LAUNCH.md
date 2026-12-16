@@ -69,7 +69,7 @@ Live-site baseline, Squarespace Analytics 27 Aug - 25 Nov 2026: 3,044 visits, 2,
 Go/no-go: test lead per studio lands on the Recovr Leads board, and one $49 purchase per studio completes. Pre-launch check (8 Dec): 32 page views at iPhone 13 and 1440px, no console errors, overflow, broken images or dead links; 109/116 launch checks pass (the other 7 test the real domain and pass after DNS).
 - [ ] Owner checks the ClassPass ratings still read 4.9 (1,000+) Cecil Hills and 4.8 (500+) Kings Park; update `CLASSPASS_RATINGS` if not.
 - [ ] Merge the PR into `main` (owner's explicit go). Vercel builds Production.
-- [ ] Vercel > Settings > Environment Variables > Production: `ALLOW_INDEXING=true` (on launch day only, never before: an indexed vercel.app copy would compete with the live site). Confirm `NEXT_PUBLIC_GA4_ID` from section 3 is there too.
+- [ ] Indexing is automatic (`lib/site-env.ts`, 16 Dec): it turns on only for a production build whose Vercel production domain is reformdpilates.com.au, so a vercel.app copy is never indexed. Do NOT set `ALLOW_INDEXING` unless you need to force it (`true`/`false`, production only; previews are always blocked). After the first production build on the real domain, check `/robots.txt` shows `Allow: /`. Confirm `NEXT_PUBLIC_GA4_ID` from section 3 is there too.
 - [ ] Vercel > Domains: add `www.reformdpilates.com.au` (primary) and `reformdpilates.com.au` (redirect to www). Note the DNS values Vercel shows.
 - [ ] Redeploy Production so the settings apply.
 - [ ] Squarespace > Domains > reformdpilates.com.au > DNS:

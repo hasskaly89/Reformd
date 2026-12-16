@@ -138,7 +138,7 @@ export function StudioDetail({ studio }: { studio: Studio }) {
         <div className="container-tight section">
           <SectionHeading
             eyebrow={`Classes in ${studio.suburb}`}
-            title={`${classes.length} class types`}
+            title="Our classes"
             aside={
               <Link href="/classes" className="text-sm text-brown underline-offset-4 hover:underline">
                 Compare all classes →

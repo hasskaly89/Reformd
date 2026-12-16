@@ -291,7 +291,7 @@ export const CLASS_FORMATS: ClassFormat[] = [
     slug: "dynamic",
     name: "Dynamic",
     tagline: "Reformer meets cardio on the jumpboard.",
-    variants: [],
+    variants: ["Jumpboard Cardio"],
     // TODO(owner): swap for a jumpboard shot when one exists
     image: "/images/shoot/dynamic-kneeling-class.jpg",
     availableAt: ["cecil-hills", "kings-park"],
@@ -370,13 +370,13 @@ export const REVIEWS_WIDGET_HTML = `<script src="https://business.repu.ai/widget
 <div data-repu-inline="42c91ec9f33ae8a4"></div>`;
 
 /**
- * Verified 2 Nov 2026 against the REFORMD PILATES Meta ad account: every ad
- * runs from Facebook Page 475593318971497 and Instagram @reformdpilatesstudio.
- * The numeric Page URL always redirects to the Page's current vanity URL.
+ * Ads run from Facebook Page 475593318971497 (checked 2 Nov 2026 in the Meta
+ * ad account). The site links the Page's vanity URL, as the live site does
+ * (switched 16 Dec 2026).
  */
 export const SOCIAL_LINKS = {
   instagram: "https://www.instagram.com/reformdpilatesstudio/",
-  facebook: "https://www.facebook.com/475593318971497",
+  facebook: "https://www.facebook.com/reformdpilatesstudio",
   /** Owner-supplied 17 Nov 2026. */
   tiktok: "https://www.tiktok.com/@reformd.pilates",
 };

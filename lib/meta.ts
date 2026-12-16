@@ -1,10 +1,14 @@
 import type { Metadata } from "next";
 
-import { SITE_NAME } from "@/lib/constants";
+import { SITE_NAME, SITE_URL } from "@/lib/constants";
 
-/** Landscape social card (1200x630) used wherever a page has no image of its own. */
+/**
+ * Landscape social card (1200x630) used wherever a page has no image of its own.
+ * Absolute on purpose: on Vercel previews Next.js resolves relative social
+ * images against the (login-protected) preview URL, ignoring metadataBase.
+ */
 export const DEFAULT_OG_IMAGE = {
-  url: "/og/reformd-share.jpg",
+  url: `${SITE_URL}/og/reformd-share.jpg`,
   width: 1200,
   height: 630,
   alt: "A reformer Pilates class at Reformd Pilates",

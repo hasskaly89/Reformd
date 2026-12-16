@@ -27,7 +27,7 @@ After launch, replace guesses with real data: review Google Search Console queri
 - **Mobile first.** Check every change at 390px wide. Use the shared `.btn` / `.btn-sm` system, `.section` spacing and `.eyebrow` labels; don't introduce one-off sizes or letter-spacing.
 - **Real photos only**, with model/rights consent. Crop 4:5 at 1440x1800, compress to under ~400 KB, strip EXIF, and only name a suburb in alt text when the location is verified.
 - **Speed is part of the answer.** Don't add third-party scripts without a clear user benefit; keep the hero image `priority`.
-- **SEO plumbing stays intact:** per-page canonical, `withOg`, sitemap, FAQ and LocalBusiness JSON-LD. Previews stay noindex until `ALLOW_INDEXING=true` at launch.
+- **SEO plumbing stays intact:** per-page canonical, `withOg`, sitemap, FAQ and LocalBusiness JSON-LD. Indexing is automatic (`lib/site-env.ts`): previews and vercel.app are always noindex; production on reformdpilates.com.au is indexed.
 - **Never touch production.** Work on the preview branch; merging to `main` and DNS changes need the owner's explicit approval.
 
 ## Before pushing

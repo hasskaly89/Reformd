@@ -14,6 +14,11 @@ const nextConfig = {
       { source: "/kings-park", destination: "/schedule/kings-park", permanent: true },
       { source: "/pricing-cecil-hills", destination: "/pricing/cecil-hills", permanent: true },
       { source: "/pricing-kings-park", destination: "/pricing/kings-park", permanent: true },
+      // Older Squarespace pages that were still in Google (16 Dec 2026)
+      { source: "/reformd-schedule", destination: "/schedule/cecil-hills", permanent: true },
+      { source: "/reformd-pricing", destination: "/pricing/cecil-hills", permanent: true },
+      // Squarespace's hidden store cart; nothing is sold here
+      { source: "/cart", destination: "/", permanent: true },
     ];
   },
 };
