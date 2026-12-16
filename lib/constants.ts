@@ -237,13 +237,14 @@ export type PricingTier = {
 
 export const PRICING_TIERS: PricingTier[] = [
   { group: "intro", name: "Intro Offer", detail: "4 classes, any format", price: "$49", note: "New clients only. 14 days from first use", featured: true },
-  { group: "membership", name: "Lite", detail: "1 class per week", price: "$30", unit: "/wk", note: "26-week minimum", contractIds: { "cecil-hills": 136, "kings-park": null } },
+  { group: "membership", name: "Lite", detail: "1 class per week", price: "$30", unit: "/wk", note: "26-week minimum", contractIds: { "cecil-hills": 136, "kings-park": 136 } },
   { group: "membership", name: "Essentials", detail: "2 classes per week", price: "$47", unit: "/wk", note: "12-week minimum", contractIds: { "cecil-hills": 130, "kings-park": 130 } },
   { group: "membership", name: "Elevate", detail: "3 classes per week", price: "$65", unit: "/wk", note: "12-week minimum", contractIds: { "cecil-hills": 131, "kings-park": 131 } },
   { group: "membership", name: "Accelerate", detail: "4 classes per week", price: "$69", unit: "/wk", note: "12-week minimum", contractIds: { "cecil-hills": 137, "kings-park": 139 } },
   { group: "membership", name: "Infinite", detail: "Unlimited classes, free creche", price: "$85", unit: "/wk", note: "12-week minimum", featured: true, contractIds: { "cecil-hills": 132, "kings-park": 132 } },
   { group: "student", name: "Essentials Student", detail: "2 classes per week", price: "$40", unit: "/wk", note: "12-week minimum. Uni or TAFE students", contractIds: { "cecil-hills": 138, "kings-park": 140 } },
   { group: "student", name: "Elevate Student", detail: "3 classes per week", price: "$45", unit: "/wk", note: "12-week minimum. Uni or TAFE students", contractIds: { "cecil-hills": 139, "kings-park": 141 } },
+  { group: "student", name: "Infinite Student", detail: "Unlimited classes, free creche", price: "$65", unit: "/wk", note: "12-week minimum. Uni or TAFE students", contractIds: { "cecil-hills": 140, "kings-park": 142 } },
   { group: "pack", name: "Casual", detail: "1 class", price: "$35", note: "1-week expiry" },
   { group: "pack", name: "10 Class Pack", detail: "10 classes", price: "$310", note: "12 months from first use" },
   { group: "pack", name: "20 Class Pack", detail: "20 classes", price: "$599", note: "12 months from first use" },
