@@ -14,6 +14,10 @@ Everything here happens at or just before the switch from Squarespace. Until ste
 - [x] Classes: 50 minutes, grip socks required (sold with towels at the desk), arrive 10 minutes early (9 Nov). Still to add: intensity and who each class suits.
 - [ ] Cecil Hills map pin from the Google Business Profile (`lib/constants.ts`, `geo`).
 - [ ] Kings Park Lite contract code (`lib/constants.ts`, `contractIds`).
+- [x] 16 Dec (studio team): new class times for both studios; Dynamic is the jumpboard class, Ignite | Fired Up is HIIT; women-only Balanced runs at both studios and suits beginners and women who want a female-only space.
+- [ ] New mat class: name, description, who it suits, which studios, start date.
+- [ ] Infinite Student membership: weekly price, minimum term, eligibility, Mindbody contract id for each studio.
+- [ ] Google Business Profile: update both studios' hours to match the new class times (the site is updated; Google is separate).
 - [ ] Photos, rights: written confirmation that Big Creativa's edits and the 19 Jan shoot are licensed for website use, and that every recognisable member/instructor has consented.
 - [x] Photos, October Refresher shoot (taken 21 Oct 2026, Drive folder "OctoberRefresher", 147 images): owner confirmed rights and member consent on 16 Dec. Four are on the site since 15 Dec: Balanced (#78), Dynamic (#16), Recharge (#89), About instructor (#113). Studio not yet confirmed, so no suburb in alt text.
 - [x] Photos, Cecil Hills: wide studio image is DSC05704.jpg (owner-picked, 8 Nov), cropped to remove a delivery box. It predates opening (shelves empty); swap for a current wide shot when one exists.

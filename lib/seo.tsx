@@ -73,7 +73,7 @@ export function studioFaqs(studio: Studio): { q: string; a: string }[] {
   if (WOMENS_ONLY.studios.includes(studio.slug)) {
     faqs.splice(3, 0, {
       q: `Are there women-only Pilates classes in ${studio.suburb}?`,
-      a: `Yes. ${WOMENS_ONLY.name} is a dedicated women's reformer class at Reformd ${studio.shortName}: welcoming, judgement-free and open to all levels. Check the ${studio.shortName} schedule for this week's times.`,
+      a: `Yes. ${WOMENS_ONLY.name} is a dedicated women's reformer class at Reformd ${studio.shortName}: welcoming, judgement-free and open to all levels. It suits ${WOMENS_ONLY.suits}. Check the ${studio.shortName} schedule for this week's times.`,
     });
   }
   if (studio.facilities.some((f) => /creche/i.test(f))) {

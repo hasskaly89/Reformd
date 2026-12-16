@@ -73,6 +73,9 @@ export default function ClassesPage() {
               <strong className="font-semibold text-brown">{WOMENS_ONLY.name}.</strong>{" "}
               {WOMENS_ONLY.description}
             </p>
+            <p className="mt-4 text-lg leading-relaxed text-charcoal/80">
+              <strong className="font-semibold text-brown">Who it suits:</strong> {WOMENS_ONLY.suits}.
+            </p>
             <div className="mt-8 flex flex-wrap gap-2">
               {(WOMENS_ONLY.studios.length ? WOMENS_ONLY.studios : STUDIO_LIST.map((s) => s.slug)).map(
                 (slug) => (

@@ -9,7 +9,7 @@ const VALUES: { title: string; body: string; href?: string }[] = [
   { title: "Plenty of variety", body: "Strength, cardio, stretch and recovery. No two weeks the same." },
   {
     title: "Women-only classes",
-    body: `${WOMENS_ONLY.name} at both studios. Welcoming, judgement-free, all levels.`,
+    body: `${WOMENS_ONLY.name} at both studios. For ${WOMENS_ONLY.suits}.`,
     href: "/classes#womens-only",
   },
   { title: "Weekday creche", body: "At both studios, so you actually make it to class." },

@@ -67,7 +67,7 @@ ${classes}
 
 ### Women-only classes
 
-${WOMENS_ONLY.name}: ${WOMENS_ONLY.description}${WOMENS_ONLY.studios.length ? ` Runs at ${WOMENS_ONLY.studios.map((s) => STUDIOS[s].shortName).join(" and ")}.` : ""} [Details](${url("/classes#womens-only")})
+${WOMENS_ONLY.name}: ${WOMENS_ONLY.description} Suits ${WOMENS_ONLY.suits}.${WOMENS_ONLY.studios.length ? ` Runs at ${WOMENS_ONLY.studios.map((s) => STUDIOS[s].shortName).join(" and ")}.` : ""} [Details](${url("/classes#womens-only")})
 
 ## First visit
 

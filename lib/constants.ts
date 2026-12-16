@@ -122,13 +122,14 @@ export const STUDIOS: Record<StudioSlug, Studio> = {
     mapsEmbed:
       "https://www.google.com/maps?q=Shop+1A+Cecil+Hills+Shopping+Centre,+1+Lancaster+Ave,+Cecil+Hills+NSW+2171&output=embed",
     hours: [
-      { day: "Monday", open: "6:00am to 7:50pm" },
-      { day: "Tuesday", open: "5:00am to 8:50pm" },
-      { day: "Wednesday", open: "5:00am to 7:50pm" },
-      { day: "Thursday", open: "5:00am to 8:50pm" },
-      { day: "Friday", open: "6:00am to 6:50pm" },
-      { day: "Saturday", open: "7:00am to 11:50am" },
-      { day: "Sunday", open: "7:00am to 10:50am" },
+      // Updated from the studio team, 16 Dec 2026
+      { day: "Monday", open: "6:00am to 7:20pm" },
+      { day: "Tuesday", open: "5:00am to 8:20pm" },
+      { day: "Wednesday", open: "6:00am to 7:20pm" },
+      { day: "Thursday", open: "5:00am to 8:20pm" },
+      { day: "Friday", open: "6:00am to 6:20pm" },
+      { day: "Saturday", open: "7:00am to 10:50am" },
+      { day: "Sunday", open: "7:00am to 9:50am" },
     ],
     facilities: [
       "Soundproof creche (Mon to Fri, 8:30am and 9:30am)",
@@ -156,11 +157,12 @@ export const STUDIOS: Record<StudioSlug, Studio> = {
     mapsEmbed:
       "https://www.google.com/maps?q=6/2+Garling+Rd,+Kings+Park+NSW+2148&output=embed",
     hours: [
+      // Updated from the studio team, 16 Dec 2026
       { day: "Monday", open: "6:00am to 7:50pm" },
       { day: "Tuesday", open: "5:00am to 7:50pm" },
       { day: "Wednesday", open: "6:00am to 7:50pm" },
-      { day: "Thursday", open: "5:00am to 7:50pm" },
-      { day: "Friday", open: "6:00am to 7:50pm" },
+      { day: "Thursday", open: "6:00am to 7:50pm" },
+      { day: "Friday", open: "6:00am to 10:20am" },
       { day: "Saturday", open: "7:00am to 10:50am" },
       { day: "Sunday", open: "7:00am to 9:50am" },
     ],
@@ -196,6 +198,8 @@ export const WOMENS_ONLY = {
   name: "Balanced | Women's Only",
   description:
     "Everything you love about Balanced | Foundation, in a space designed just for you. A dedicated women's reformer class that is welcoming, intentional and completely judgement-free. All levels welcome.",
+  /** Who it suits (owner, 16 Dec 2026) */
+  suits: "beginners and women who want a female-only space",
   /** Studios that run it (owner confirmed both, 16 Dec 2026). Drives studio FAQs and FAQPage schema. */
   studios: ["cecil-hills", "kings-park"] as StudioSlug[],
 };
@@ -285,17 +289,17 @@ export const CLASS_FORMATS: ClassFormat[] = [
   {
     slug: "dynamic",
     name: "Dynamic",
-    tagline: "High-intensity reformer, done properly.",
+    tagline: "Reformer meets cardio on the jumpboard.",
     variants: [],
+    // TODO(owner): swap for a jumpboard shot when one exists
     image: "/images/shoot/dynamic-kneeling-class.jpg",
     availableAt: ["cecil-hills", "kings-park"],
   },
   {
     slug: "ignite",
     name: "Ignite",
-    tagline: "Reformer meets cardio on the jumpboard.",
+    tagline: "High-intensity reformer, done properly.",
     variants: ["Fired Up"],
-    // TODO(owner): swap for a jumpboard shot when one exists
     image: "/images/shoot/ignite-lunge-r.jpg",
     availableAt: ["cecil-hills", "kings-park"],
   },
