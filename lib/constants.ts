@@ -288,7 +288,7 @@ export const CLASS_FORMATS: ClassFormat[] = [
     slug: "balanced",
     name: "Balanced",
     tagline: "Your reformer class, refined. Precision, breath and control.",
-    variants: ["Foundation", "Women's Only"],
+    variants: ["Foundation"],
     image: "/images/shoot/balanced-hands-on.jpg",
     imageStudio: "cecil-hills", // October 2026 shoot, Cecil Hills (confirmed 18 Dec)
     beginner: true,

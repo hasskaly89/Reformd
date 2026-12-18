@@ -47,7 +47,18 @@ export default function ClassesPage() {
                   {format.variants.join(" · ")}
                 </p>
               )}
-              <p className="mt-3 flex-1 text-base leading-relaxed text-charcoal/80">{format.tagline}</p>
+              <div className="flex-1">
+              <p className="mt-3 text-base leading-relaxed text-charcoal/80">{format.tagline}</p>
+              {format.slug === "balanced" && (
+                <p className="mt-3 text-base leading-relaxed text-charcoal/80">
+                  <strong className="font-semibold text-brown">Women&apos;s Only:</strong> a women-only version
+                  runs at {WOMENS_ONLY.studios.length > 1 ? "both studios" : STUDIOS[WOMENS_ONLY.studios[0]].shortName}.{" "}
+                  <Link href="#womens-only" className="text-brown underline underline-offset-4">
+                    Details →
+                  </Link>
+                </p>
+              )}
+              </div>
               <div className="mt-5 flex flex-wrap gap-2">
                 {format.availableAt.map((slug) => (
                   <Link
