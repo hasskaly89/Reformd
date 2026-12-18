@@ -85,7 +85,7 @@ export function Testimonials() {
         {REVIEWS_WIDGET_HTML ? (
           <EmbedHtml html={REVIEWS_WIDGET_HTML} className="mt-10" />
         ) : (
-          <div className="-mx-5 mt-8 flex snap-x snap-mandatory gap-4 overflow-x-auto px-5 pb-3 sm:-mx-6 sm:px-6 md:mx-0 md:mt-10 md:grid md:grid-cols-3 md:gap-5 md:overflow-visible md:px-0 md:pb-0">
+          <div className="-mx-5 mt-8 flex snap-x snap-mandatory scroll-px-5 gap-4 overflow-x-auto px-5 pb-3 sm:-mx-6 sm:scroll-px-6 sm:px-6 md:mx-0 md:mt-10 md:grid md:grid-cols-3 md:gap-5 md:overflow-visible md:px-0 md:pb-0">
             {REVIEWS.map((r) => (
               <figure
                 key={r.initials}
