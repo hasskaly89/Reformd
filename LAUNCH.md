@@ -17,7 +17,8 @@ Everything here happens at or just before the switch from Squarespace. Until ste
 - [x] 16 Dec (studio team): new class times for both studios; Dynamic is the jumpboard class, Ignite | Fired Up is HIIT; women-only Balanced runs at both studios and suits beginners and women who want a female-only space.
 - [x] 18 Dec (Selina): Flow | Mat x Reformer added (both studios, 50 min, all levels, launched early Dec). Lift names now match Mindbody. Arrival: 10 min first visit, 5 min after; more than 5 min late may be refused entry. October shoot was at Cecil Hills (named in alt text).
 - [ ] Flow photo (currently a plain tile) and a Dynamic jumpboard photo: next shoot.
-- [ ] Kings Park class times: Selina's list says Mon 6:00am and Thu 6:00am; Mindbody's January timetable starts Mon 7:00am and Thu 5:00am. Confirm, then update `lib/constants.ts`.
+- [x] Kings Park class times: owner confirmed 18 Dec that Selina's list (Mon 6:00am, Thu 6:00am) is the new timetable going forward. Site already shows it.
+- [ ] Mindbody Kings Park timetable still starts Mon 7:00am and Thu 5:00am in January. Studio team to update it so the live schedule matches the published hours.
 - [ ] Recovr: Kings Park "First Booking Welcome" SMS says arrive 5 minutes early; first visits are 10.
 - [ ] Google Business Profile hours for both studios: no owner assigned yet.
 - [ ] Test purchase: one $49 Intro Offer per studio, then refund (Selina or anyone authorised).
