@@ -2,7 +2,7 @@ import Link from "next/link";
 
 import { ImageSlot } from "@/components/ui/image-slot";
 import { SectionHeading } from "@/components/ui/section-heading";
-import { CLASS_FORMATS } from "@/lib/constants";
+import { CLASS_FORMATS, STUDIOS } from "@/lib/constants";
 
 export function ClassFormats() {
   return (
@@ -18,7 +18,7 @@ export function ClassFormats() {
           }
         />
 
-        <div className="-mx-5 mt-8 flex snap-x snap-mandatory gap-4 overflow-x-auto px-5 pb-3 sm:-mx-6 sm:px-6 md:mx-0 md:mt-10 md:grid md:grid-cols-3 md:gap-5 md:overflow-visible md:px-0 md:pb-0 lg:grid-cols-5">
+        <div className="-mx-5 mt-8 flex snap-x snap-mandatory gap-4 overflow-x-auto px-5 pb-3 sm:-mx-6 sm:px-6 md:mx-0 md:mt-10 md:grid md:grid-cols-3 md:gap-5 md:overflow-visible md:px-0 md:pb-0 lg:grid-cols-6">
           {CLASS_FORMATS.map((f) => (
             <Link key={f.slug} href={`/classes#${f.slug}`} className="group flex w-[46%] shrink-0 snap-start flex-col md:w-auto">
               <div className="relative">
@@ -29,9 +29,9 @@ export function ClassFormats() {
               )}
               <ImageSlot
                 src={f.image}
-                alt={`${f.name} class at Reformd Pilates`}
+                alt={`${f.name} class at Reformd Pilates${f.imageStudio ? ` ${STUDIOS[f.imageStudio].shortName}` : ""}`}
                 aspect="aspect-[4/5]"
-                sizes="(min-width: 1024px) 20vw, 50vw"
+                sizes="(min-width: 1024px) 16vw, 50vw"
                 className="rounded-sm"
               />
               </div>

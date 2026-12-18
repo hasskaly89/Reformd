@@ -24,7 +24,7 @@ export function generateMetadata({ params }: Props): Metadata {
   const studio = STUDIOS[params.studio];
   return withOg({
     title: `Reformer Pilates Timetable ${studio.suburb}`,
-    description: `Live class timetable for Reformd Pilates ${studio.shortName}. Book Balanced, Dynamic, Ignite, Lift and Recharge reformer classes online.`,
+    description: `Live class timetable for Reformd Pilates ${studio.shortName}. Book Balanced, Dynamic, Ignite, Lift, Recharge and Flow classes online.`,
     alternates: { canonical: `/schedule/${studio.slug}` },
   });
 }

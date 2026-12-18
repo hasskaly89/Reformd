@@ -10,7 +10,7 @@ const STEPS = [
   },
   {
     title: `Arrive ${FIRST_VISIT.arriveEarlyMinutes} minutes early`,
-    body: "Time to check in and get settled on your reformer before class starts.",
+    body: `Time to check in and get settled before class starts. After your first class, ${FIRST_VISIT.returningArriveMinutes} minutes is plenty.`,
   },
   {
     title: `Classes run ${FIRST_VISIT.classMinutes} minutes`,
@@ -43,7 +43,7 @@ export function FirstVisit() {
           </ol>
           <ImageSlot
             src="/images/shoot/first-visit-welcome.jpg"
-            alt="Two members being welcomed at the Reformd Pilates front desk"
+            alt="Two members being welcomed at the Reformd Pilates Cecil Hills front desk"
             className="lg:col-span-5"
             sizes="(min-width: 1024px) 40vw, 100vw"
           />

@@ -13,7 +13,7 @@ export const metadata: Metadata = withOg({
 
 const GALLERY = [
   { src: "/images/shoot/members-laughing.jpg", alt: "Three members laughing together in the studio lounge" },
-  { src: "/images/shoot/instructor-guiding.jpg", alt: "Smiling instructor guiding a member through a kneeling reformer exercise" },
+  { src: "/images/shoot/instructor-guiding.jpg", alt: "Smiling instructor guiding a member through a kneeling reformer exercise at Reformd Pilates Cecil Hills" },
   { src: "/images/shoot/studio-room.jpg", alt: "Rows of reformers in a Reformd studio under warm cove lighting" },
 ];
 

@@ -61,7 +61,7 @@ ${studios}
 
 ## Classes
 
-Each class runs ${FIRST_VISIT.classMinutes} minutes on the reformer. [All classes](${url("/classes")})
+Each class runs ${FIRST_VISIT.classMinutes} minutes. [All classes](${url("/classes")})
 
 ${classes}
 
@@ -72,7 +72,8 @@ ${WOMENS_ONLY.name}: ${WOMENS_ONLY.description} Suits ${WOMENS_ONLY.suits}.${WOM
 ## First visit
 
 - Start with Balanced.
-- Arrive ${FIRST_VISIT.arriveEarlyMinutes} minutes early to check in and get settled.
+- Arrive ${FIRST_VISIT.arriveEarlyMinutes} minutes early to check in and get settled (${FIRST_VISIT.returningArriveMinutes} minutes for later classes).
+- More than ${FIRST_VISIT.lateEntryMinutes} minutes late may mean no entry, at the instructor's discretion.
 - Grip socks are required. ${FIRST_VISIT.forSale} are for sale at the front desk.
 
 ## Pricing (same at both studios, AUD)

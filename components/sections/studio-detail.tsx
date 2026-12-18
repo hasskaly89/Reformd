@@ -6,7 +6,7 @@ import { StudioOfferForm } from "@/components/sections/studio-offer-form";
 import { Testimonials } from "@/components/sections/testimonials";
 import { ImageSlot } from "@/components/ui/image-slot";
 import { SectionHeading } from "@/components/ui/section-heading";
-import { CLASSPASS_RATINGS, CRECHE, FIRST_VISIT, SOCIAL_LINKS, type Studio } from "@/lib/constants";
+import { CLASSPASS_RATINGS, CRECHE, FIRST_VISIT, SOCIAL_LINKS, STUDIOS, type Studio } from "@/lib/constants";
 import { JsonLd, studioClasses, studioFaqs, studioJsonLd } from "@/lib/seo";
 
 export function StudioDetail({ studio }: { studio: Studio }) {
@@ -145,14 +145,14 @@ export function StudioDetail({ studio }: { studio: Studio }) {
               </Link>
             }
           />
-          <div className="mt-10 grid grid-cols-2 gap-4 md:gap-5 lg:grid-cols-5">
+          <div className="mt-10 grid grid-cols-2 gap-4 md:grid-cols-3 md:gap-5 lg:grid-cols-6">
             {classes.map((c) => (
               <Link key={c.slug} href={`/classes#${c.slug}`} className="group">
                 <ImageSlot
                   src={c.image}
-                  alt={`${c.name} reformer Pilates class at Reformd`}
+                  alt={`${c.name} class at Reformd Pilates${c.imageStudio ? ` ${STUDIOS[c.imageStudio].shortName}` : ""}`}
                   aspect="aspect-[4/5]"
-                  sizes="(min-width: 1024px) 20vw, 50vw"
+                  sizes="(min-width: 1024px) 16vw, (min-width: 768px) 33vw, 50vw"
                   className="rounded-sm"
                 />
                 <h3 className="mt-4 text-lg group-hover:underline">{c.name}</h3>

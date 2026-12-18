@@ -15,7 +15,13 @@ Everything here happens at or just before the switch from Squarespace. Until ste
 - [ ] Cecil Hills map pin from the Google Business Profile (`lib/constants.ts`, `geo`).
 - [x] Kings Park Lite contract code: 136 (read from Mindbody, 16 Dec).
 - [x] 16 Dec (studio team): new class times for both studios; Dynamic is the jumpboard class, Ignite | Fired Up is HIIT; women-only Balanced runs at both studios and suits beginners and women who want a female-only space.
-- [ ] New mat class: name, description, who it suits, which studios, start date.
+- [x] 18 Dec (Selina): Flow | Mat x Reformer added (both studios, 50 min, all levels, launched early Dec). Lift names now match Mindbody. Arrival: 10 min first visit, 5 min after; more than 5 min late may be refused entry. October shoot was at Cecil Hills (named in alt text).
+- [ ] Flow photo (currently a plain tile) and a Dynamic jumpboard photo: next shoot.
+- [ ] Kings Park class times: Selina's list says Mon 6:00am and Thu 6:00am; Mindbody's January timetable starts Mon 7:00am and Thu 5:00am. Confirm, then update `lib/constants.ts`.
+- [ ] Recovr: Kings Park "First Booking Welcome" SMS says arrive 5 minutes early; first visits are 10.
+- [ ] Google Business Profile hours for both studios: no owner assigned yet.
+- [ ] Test purchase: one $49 Intro Offer per studio, then refund (Selina or anyone authorised).
+- [ ] Skill Lab | Light Spring Tension (both studios, Fridays) is on Mindbody but not on the site yet: owner to decide.
 - [x] Infinite Student: $65/wk, 12-week minimum, uni/TAFE ID, free creche; codes Cecil Hills 140, Kings Park 142 (read from Mindbody, 16 Dec).
 - [ ] Google Business Profile: update both studios' hours to match the new class times (the site is updated; Google is separate).
 - [ ] Photos, rights: written confirmation that Big Creativa's edits and the 19 Jan shoot are licensed for website use, and that every recognisable member/instructor has consented.

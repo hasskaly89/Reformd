@@ -51,7 +51,7 @@ export function studioFaqs(studio: Studio): { q: string; a: string }[] {
     },
     {
       q: "How long is a class, and what should I bring?",
-      a: `Classes run ${FIRST_VISIT.classMinutes} minutes. Grip socks are required; ${FIRST_VISIT.forSale.toLowerCase()} are for sale at the front desk. On your first visit, arrive ${FIRST_VISIT.arriveEarlyMinutes} minutes early to check in and get settled.`,
+      a: `Classes run ${FIRST_VISIT.classMinutes} minutes. Grip socks are required; ${FIRST_VISIT.forSale.toLowerCase()} are for sale at the front desk. On your first visit, arrive ${FIRST_VISIT.arriveEarlyMinutes} minutes early to check in and get settled; after that, ${FIRST_VISIT.returningArriveMinutes} minutes is enough. If you're more than ${FIRST_VISIT.lateEntryMinutes} minutes late, the instructor may not be able to let you in.`,
     },
     {
       q: `How much does reformer Pilates cost at ${studio.shortName}?`,

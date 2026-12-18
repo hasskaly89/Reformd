@@ -189,6 +189,10 @@ export const STUDIO_LIST: Studio[] = [STUDIOS["cecil-hills"], STUDIOS["kings-par
 export const FIRST_VISIT = {
   classMinutes: 50,
   arriveEarlyMinutes: 10,
+  /** After the first class (owner, 18 Dec 2026) */
+  returningArriveMinutes: 5,
+  /** More than this late may be refused entry, at the instructor's discretion */
+  lateEntryMinutes: 5,
   /** Sold at the front desk */
   forSale: "Grip socks and towels",
 };
@@ -272,6 +276,8 @@ export type ClassFormat = {
   variants: string[];
   /** Photo under /public; omitted = tonal block */
   image?: string;
+  /** Studio the photo was taken at, when verified (named in alt text) */
+  imageStudio?: StudioSlug;
   /** Recommended first class for beginners */
   beginner?: boolean;
   availableAt: StudioSlug[];
@@ -284,6 +290,7 @@ export const CLASS_FORMATS: ClassFormat[] = [
     tagline: "Your reformer class, refined. Precision, breath and control.",
     variants: ["Foundation", "Women's Only"],
     image: "/images/shoot/balanced-hands-on.jpg",
+    imageStudio: "cecil-hills", // October 2026 shoot, Cecil Hills (confirmed 18 Dec)
     beginner: true,
     availableAt: ["cecil-hills", "kings-park"],
   },
@@ -294,6 +301,7 @@ export const CLASS_FORMATS: ClassFormat[] = [
     variants: ["Jumpboard Cardio"],
     // TODO(owner): swap for a jumpboard shot when one exists
     image: "/images/shoot/dynamic-kneeling-class.jpg",
+    imageStudio: "cecil-hills", // October 2026 shoot, Cecil Hills (confirmed 18 Dec)
     availableAt: ["cecil-hills", "kings-park"],
   },
   {
@@ -308,7 +316,7 @@ export const CLASS_FORMATS: ClassFormat[] = [
     slug: "lift",
     name: "Lift",
     tagline: "Strength where it counts: lower, upper or total body.",
-    variants: ["Lower", "Upper", "Total"],
+    variants: ["Lower & Core", "Upper & Core", "Total"],
     image: "/images/shoot/lift-dumbbells.jpg",
     availableAt: ["cecil-hills", "kings-park"],
   },
@@ -318,6 +326,15 @@ export const CLASS_FORMATS: ClassFormat[] = [
     tagline: "Slow down. Stretch, mobility and recovery.",
     variants: ["Deep Stretch"],
     image: "/images/shoot/recharge-strap-stretch.jpg",
+    imageStudio: "cecil-hills", // October 2026 shoot, Cecil Hills (confirmed 18 Dec)
+    availableAt: ["cecil-hills", "kings-park"],
+  },
+  {
+    // Launched early December 2026 (owner, 18 Dec). TODO(owner): add a photo.
+    slug: "flow",
+    name: "Flow",
+    tagline: "A blend of mat and reformer Pilates: controlled movement, strength, stability and core work for a full-body workout. All fitness levels.",
+    variants: ["Mat x Reformer"],
     availableAt: ["cecil-hills", "kings-park"],
   },
 ];
