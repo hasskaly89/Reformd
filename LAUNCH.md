@@ -5,6 +5,9 @@ Everything here happens at or just before the switch from Squarespace. Until ste
 ## Owner to-do now (open as of 15 Dec)
 - [x] **Vercel:** `NEXT_PUBLIC_GA4_ID` = `G-5CXZSXGN77` added, Production only, type Config (15 Dec). No redeploy needed; it applies at the launch build.
 - [ ] GA4: add your own Google account as a second Administrator (section 1c).
+- [ ] **Short links for SMS (built 19 Dec):** `reformdpilates.com.au/49ch` and `/49kp` redirect (302) to each studio's $49 Mindbody offer and log a GA4 `short_link_click` event (`link`, `studio`, `src`; add `?src=email` for other channels). They only work once DNS points here, so swap them into the Recovr welcome texts **after** cutover, not before (until then the domain still serves Squarespace and the link would 404).
+- [ ] Vercel: add `GA4_API_SECRET` (Production, Sensitive) from GA4 > Admin > Data streams > Website > Measurement Protocol API secrets. Without it the short links still redirect but clicks are only in the Vercel log. Then mark `short_link_click` as a key event in GA4.
+- [ ] **Recovr welcome SMS sends from the PD Wise number 0485 038 144** (live test 19 Dec, Cecil Hills: one text 2.5 min after the lead, correct $49 link, STOP line, no duplicate). Confirm with Point Dot that this number stays live until it is transferred to Reformd's Twilio; if it goes when PD Wise closes, the welcome texts stop. v2 was meant to send from Recovr Phone 0420 115 562, so check which sender the live workflow uses.
 - [ ] Text Point Dot both Recovr lead webhook URLs, then email them `docs/Ad-pages-to-Recovr-webhook-setup.pdf` (section 1b).
 - [ ] Review both studios' welcome SMS workflows before switching them on (section 3).
 
