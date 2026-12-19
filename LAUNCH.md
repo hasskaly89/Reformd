@@ -45,7 +45,7 @@ Everything here happens at or just before the switch from Squarespace. Until ste
 
 ## 1c. Measurement: set up BEFORE launch (so there's a "before" to compare against)
 Live-site baseline, Squarespace Analytics 27 Aug - 25 Nov 2026: 3,044 visits, 2,214 unique visitors, 7,174 pageviews, 44.8% bounce, 77% mobile. Sources: direct 55%, Google 23%, Trialus 15% (447), Linktree 3%, social 2%. Top pages: home 1,543, classes 1,021, Kings Park timetable 935, Cecil Hills timetable 804, pricing KP 675 / CH 655. Google keywords: none, because Search Console is disconnected.
-- [ ] **Google Search Console (owner, ~10 min, doesn't touch the live site):** search.google.com/search-console > Add property > **Domain** > `reformdpilates.com.au`. Add the TXT record it gives you at the DNS provider (Squarespace Domains), then Verify. A Domain property covers www, the apex and both the old and new sites, so it survives the switch with no re-verification.
+- [ ] **Google Search Console (owner, ~10 min, doesn't touch the live site):** search.google.com/search-console > Add property > **Domain** > `reformdpilates.com.au`. Add the TXT record it gives you in **GoDaddy** DNS (see section 2b), then Verify. A Domain property covers www, the apex and both the old and new sites, so it survives the switch with no re-verification.
 - [ ] Search Console, two weeks later: export Performance > Queries and Pages for the last 3 months as the pre-launch baseline. Use it to update the query table in `CLAUDE.md`.
 - [ ] Optional: reconnect Search Console inside Squarespace (Analytics > Search Keywords) so the old dashboard shows real terms until launch.
 - [x] **GA4 created (15 Dec):** account "Reformd Pilates" (420596594), property "Reformd Pilates website" (569838569), owned by cecilhills@reformdpilates.com.au. Web stream "Website" for `https://www.reformdpilates.com.au`, Enhanced measurement on. **Measurement ID `G-5CXZSXGN77`.** Sydney time, AUD, industry Beauty & Fitness, objective Generate leads. No Search Console, Ads or BigQuery links yet. Before this, no Google tag ran on the live site or either ad page, so there's no older data to carry over.
@@ -65,6 +65,7 @@ Live-site baseline, Squarespace Analytics 27 Aug - 25 Nov 2026: 3,044 visits, 2,
 - [x] Vercel spend limit set (owner confirmed 19 Dec).
 - [ ] A second owner on the Vercel team (business owner or a business email). Not a launch blocker.
 - [x] Recovr tokens stored as locked environment variables (lock icon in Vercel, checked 15 Dec).
+- [ ] **Domain and DNS live in GoDaddy, not Squarespace** (live DNS check, 19 Dec). Nameservers are GoDaddy (`ns23`/`ns24.domaincontrol.com`). The website records point at Squarespace: four `@` A records (198.185.159.144/145, 198.49.23.144/145) and `www` CNAME `ext-cust.squarespace.com`. Email MX is Google (`smtp.google.com`). `chintro` points at Point Dot's host. The GoDaddy account belongs to the owner's brother; **he is on call for about 15 minutes on launch day** to make the change in section 4. Before launch, he confirms: auto-renew on and the expiry date, the card on file is current, and whose name/ABN the domain is registered to (it should be the company; if it's him personally, fix after launch). Later, optional: move the domain into a business-owned GoDaddy account (doesn't touch DNS).
 
 ## 3. Vercel settings (Production environment)
 - [ ] `NEXT_PUBLIC_SITE_URL=https://www.reformdpilates.com.au` (or unset, which defaults to the same).
@@ -85,9 +86,9 @@ Go/no-go: test lead per studio lands on the Recovr Leads board, and one $49 purc
 - [ ] Indexing is automatic (`lib/site-env.ts`, 16 Dec): it turns on only for a production build whose Vercel production domain is reformdpilates.com.au, so a vercel.app copy is never indexed. Do NOT set `ALLOW_INDEXING` unless you need to force it (`true`/`false`, production only; previews are always blocked). After the first production build on the real domain, check `/robots.txt` shows `Allow: /`. Confirm `NEXT_PUBLIC_GA4_ID` from section 3 is there too.
 - [ ] Vercel > Domains: add `www.reformdpilates.com.au` (primary) and `reformdpilates.com.au` (redirect to www). Note the DNS values Vercel shows.
 - [ ] Redeploy Production so the settings apply.
-- [ ] Squarespace > Domains > reformdpilates.com.au > DNS:
+- [ ] **GoDaddy** (brother logs in) > My Products > reformdpilates.com.au > DNS:
   1. **Screenshot every record first.** That screenshot is the rollback.
-  2. Change **only** the website records: the `@` A records and the `www` CNAME, to the values Vercel shows. If they sit inside the "Squarespace Defaults" preset, remove that preset and add Vercel's records.
+  2. Change **only** the website records to the values Vercel shows: remove **all four** `@` A records pointing at Squarespace (a leftover one sends some visitors to the old site) and add Vercel's; change the `www` CNAME from `ext-cust.squarespace.com` to Vercel's. If GoDaddy has domain Forwarding switched on, turn it off.
   3. **Do not touch** `chintro`, `kpintro`, `kingspark`, `cecilbirthday` or any other subdomain: those are the live Meta ad landing pages. **Do not touch** MX or TXT records (email, verification). **Do not change nameservers.**
 - [ ] Wait for Vercel > Domains to show both domains as Valid with SSL issued (usually minutes).
 - [ ] Run `node scripts/verify-launch.mjs https://www.reformdpilates.com.au`. Every check must pass (includes the legacy redirects: /home, /book, /coming-soon, /cecil-hills, /kings-park, /pricing-cecil-hills, /pricing-kings-park).
@@ -95,7 +96,7 @@ Go/no-go: test lead per studio lands on the Recovr Leads board, and one $49 purc
 - [ ] GA4 > Admin > Events: mark `generate_lead` and `intro_offer_checkout` as **key events** (they show up to mark once they've fired once).
 - [ ] Linktree: point the Instagram bio links straight at the new pages (`/studios/...`, `/schedule/...`) instead of relying on redirects.
 - [ ] Check the ad landing pages still load: chintro, kpintro (and cecilbirthday, kingspark if in use), and that a test entry still reaches Recovr.
-- [ ] Keep the Squarespace site available (unpublished, not deleted) for 2-3 weeks. Keep the domain registration; cancel only the site plan after that.
+- [ ] Keep the Squarespace site available (unpublished, not deleted) for 2-3 weeks, then cancel the Squarespace site plan. The domain is in GoDaddy, so cancelling Squarespace doesn't affect it; confirm in GoDaddy that the domain is listed there before cancelling.
 - **Rollback:** a bad deploy: Vercel > Deployments > previous one > Instant Rollback (seconds). A wider problem: restore the screenshotted DNS records (minutes, up to about an hour).
 
 ## 5. After launch
