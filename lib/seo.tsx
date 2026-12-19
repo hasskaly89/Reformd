@@ -94,6 +94,8 @@ export function studioJsonLd(studio: Studio) {
       "@type": "ExerciseGym",
       "@id": `${url}#studio`,
       name: studio.name,
+      legalName: studio.legalEntity.name,
+      taxID: `ABN ${studio.legalEntity.abn}`,
       description: studio.blurb,
       url,
       image: abs(studio.image),

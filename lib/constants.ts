@@ -48,6 +48,8 @@ export const mindbodyScheduleUrl = (studioId: string) =>
 export type StudioSlug = "cecil-hills" | "kings-park";
 
 export type Studio = {
+  /** Registered company that runs this studio (ABR, checked by owner 19 Dec 2026). Used in the studio JSON-LD. */
+  legalEntity: { name: string; abn: string };
   slug: StudioSlug;
   name: string;
   shortName: string;
@@ -112,6 +114,7 @@ const mindbodyFor = (studioId: string, scheduleWidgetId: string, introProductId:
 export const STUDIOS: Record<StudioSlug, Studio> = {
   "cecil-hills": {
     slug: "cecil-hills",
+    legalEntity: { name: "REFORMD PILATES STUDIO PTY LTD", abn: "81 680 616 853" },
     name: "Reformd Pilates Cecil Hills",
     shortName: "Cecil Hills",
     address: "Shop 1A, Cecil Hills Shopping Centre, 1 Lancaster Ave",
@@ -147,6 +150,7 @@ export const STUDIOS: Record<StudioSlug, Studio> = {
   },
   "kings-park": {
     slug: "kings-park",
+    legalEntity: { name: "REFORMD PILATES STUDIO KP PTY LTD", abn: "50 690 177 149" },
     name: "Reformd Pilates Kings Park",
     shortName: "Kings Park",
     address: "6/2 Garling Rd",
