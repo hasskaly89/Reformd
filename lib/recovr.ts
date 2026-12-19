@@ -1,0 +1,81 @@
+/**
+ * Recovr (recovr.com) lead push: POST /v1/leads.
+ *
+ * Recovr matches the person to an existing client by email (or phone + first
+ * name), otherwise adds them to the Leads board, and starts the location's
+ * "Lead received" workflows once (that's where the intro-offer SMS lives).
+ * It then tracks the lead against Mindbody attendance: new -> visited -> member.
+ *
+ * Server-only env. Each Recovr token belongs to ONE location, so each studio
+ * needs its own (SLUG = CECIL_HILLS | KINGS_PARK):
+ *   RECOVR_TOKEN_<SLUG>   Personal access token (rcvr_sk_...), made by an owner or
+ *                         manager in Recovr > Account > API, with `clients:write`
+ *                         and `contact_details:read`. Mark it Sensitive in Vercel.
+ *   RECOVR_API_BASE       Optional override (default https://retention-backend.recovr.com/v1).
+ * Docs: https://retention-backend.recovr.com/v1/docs
+ */
+
+import type { Studio } from "@/lib/constants";
+
+const API = process.env.RECOVR_API_BASE || "https://retention-backend.recovr.com/v1";
+
+const envKey = (slug: string) => slug.toUpperCase().replace(/-/g, "_");
+
+/** The studio's Recovr token, or null when Recovr isn't set up for it. */
+export function recovrToken(slug: string): string | null {
+  const token = process.env[`RECOVR_TOKEN_${envKey(slug)}`];
+  return token && token.trim() ? token.trim() : null;
+}
+
+export type RecovrLead = {
+  firstName: string;
+  phone: string; // E.164
+  email?: string;
+  studio: Studio;
+  offerUrl: string;
+  page: string;
+};
+
+/** Add the lead in Recovr. Throws on failure, so the caller can fall back. */
+export async function pushLeadToRecovr(token: string, lead: RecovrLead): Promise<{ leadId: number; created: boolean }> {
+  const submittedAt = new Date().toISOString();
+  const form = lead.page.startsWith("/studios/") ? "studio page form" : "intro offer pop-up";
+  // One id per submission: a network retry adds the lead once, a genuine second enquiry still counts.
+  const externalId = `web-${lead.studio.slug}-${crypto.randomUUID()}`;
+
+  const res = await fetch(`${API}/leads`, {
+    method: "POST",
+    headers: {
+      Authorization: `Bearer ${token}`,
+      "Content-Type": "application/json",
+      Accept: "application/json",
+      "Idempotency-Key": externalId,
+    },
+    body: JSON.stringify({
+      external_id: externalId,
+      first_name: lead.firstName,
+      phone: lead.phone,
+      ...(lead.email ? { email: lead.email } : {}),
+      submitted_at: submittedAt,
+      source_label: `Website ${form}`,
+      fields: {
+        Offer: "Intro offer: 4 classes for $49",
+        Studio: lead.studio.shortName,
+        "Website page": lead.page || "/",
+        "Offer link": lead.offerUrl,
+        "SMS and email consent": "Yes, ticked on the website form",
+      },
+    }),
+    signal: AbortSignal.timeout(10_000),
+    cache: "no-store",
+  });
+
+  const data = (await res.json().catch(() => ({}))) as {
+    data?: { lead_id: number; created: boolean };
+    error?: { code?: string; message?: string };
+  };
+  if (!res.ok || !data.data) {
+    throw new Error(`Recovr lead failed (${res.status}${data.error?.code ? ` ${data.error.code}` : ""})`);
+  }
+  return { leadId: data.data.lead_id, created: data.data.created };
+}
