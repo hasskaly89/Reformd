@@ -237,15 +237,39 @@ export type PricingTier = {
    * 2 Nov link check; links to that studio's membership list instead.
    */
   contractIds?: Record<StudioSlug, number | null>;
+  /** 6- and 12-month versions of a membership (cheaper per week). Shown only where LONGER_TERMS_ONLINE is on. */
+  longerTerms?: TermOption[];
 };
+
+export type TermOption = {
+  /** e.g. "6 months" */
+  label: string;
+  weeks: number;
+  price: string;
+  contractIds: Record<StudioSlug, number>;
+};
+
+/**
+ * Switch for the 6- and 12-month membership terms on /pricing. Mindbody has
+ * them (owner's table, 19 Dec) but they're not set to Sell Online yet, so a
+ * Join link would fail. Once Sell Online is on in Mindbody for that studio,
+ * set it to true here and the term toggle appears on its pricing page.
+ */
+export const LONGER_TERMS_ONLINE: Record<StudioSlug, boolean> = {
+  "cecil-hills": false,
+  "kings-park": false,
+};
+
+export const longerTermsShown = (tier: PricingTier, studio: StudioSlug) =>
+  LONGER_TERMS_ONLINE[studio] ? (tier.longerTerms ?? []) : [];
 
 export const PRICING_TIERS: PricingTier[] = [
   { group: "intro", name: "Intro Offer", detail: "4 classes, any format", price: "$49", note: "New clients only. 14 days from first use", featured: true },
   { group: "membership", name: "Lite", detail: "1 class per week", price: "$30", unit: "/wk", note: "26-week minimum", contractIds: { "cecil-hills": 136, "kings-park": 136 } },
-  { group: "membership", name: "Essentials", detail: "2 classes per week", price: "$47", unit: "/wk", note: "12-week minimum", contractIds: { "cecil-hills": 130, "kings-park": 130 } },
+  { group: "membership", name: "Essentials", detail: "2 classes per week", price: "$47", unit: "/wk", note: "12-week minimum", contractIds: { "cecil-hills": 130, "kings-park": 130 }, longerTerms: [{ label: "6 months", weeks: 26, price: "$43", contractIds: { "cecil-hills": 141, "kings-park": 143 } }, { label: "12 months", weeks: 52, price: "$39", contractIds: { "cecil-hills": 142, "kings-park": 144 } }] },
   { group: "membership", name: "Elevate", detail: "3 classes per week", price: "$65", unit: "/wk", note: "12-week minimum", contractIds: { "cecil-hills": 131, "kings-park": 131 } },
-  { group: "membership", name: "Accelerate", detail: "4 classes per week", price: "$69", unit: "/wk", note: "12-week minimum", contractIds: { "cecil-hills": 137, "kings-park": 139 } },
-  { group: "membership", name: "Infinite", detail: "Unlimited classes, free creche", price: "$85", unit: "/wk", note: "12-week minimum", featured: true, contractIds: { "cecil-hills": 132, "kings-park": 132 } },
+  { group: "membership", name: "Accelerate", detail: "4 classes per week", price: "$69", unit: "/wk", note: "12-week minimum", contractIds: { "cecil-hills": 137, "kings-park": 139 }, longerTerms: [{ label: "6 months", weeks: 26, price: "$65", contractIds: { "cecil-hills": 143, "kings-park": 145 } }, { label: "12 months", weeks: 52, price: "$60", contractIds: { "cecil-hills": 144, "kings-park": 146 } }] },
+  { group: "membership", name: "Infinite", detail: "Unlimited classes, free creche", price: "$85", unit: "/wk", note: "12-week minimum", featured: true, contractIds: { "cecil-hills": 132, "kings-park": 132 }, longerTerms: [{ label: "6 months", weeks: 26, price: "$79", contractIds: { "cecil-hills": 145, "kings-park": 147 } }, { label: "12 months", weeks: 52, price: "$74", contractIds: { "cecil-hills": 146, "kings-park": 148 } }] },
   { group: "student", name: "Essentials Student", detail: "2 classes per week", price: "$40", unit: "/wk", note: "12-week minimum. Uni or TAFE students", contractIds: { "cecil-hills": 138, "kings-park": 140 } },
   { group: "student", name: "Elevate Student", detail: "3 classes per week", price: "$45", unit: "/wk", note: "12-week minimum. Uni or TAFE students", contractIds: { "cecil-hills": 139, "kings-park": 141 } },
   { group: "student", name: "Infinite Student", detail: "Unlimited classes, free creche", price: "$65", unit: "/wk", note: "12-week minimum. Uni or TAFE students", contractIds: { "cecil-hills": 140, "kings-park": 142 } },

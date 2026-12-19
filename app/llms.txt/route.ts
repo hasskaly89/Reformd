@@ -3,6 +3,7 @@ import {
   CLASS_FORMATS,
   CRECHE,
   FIRST_VISIT,
+  LONGER_TERMS_ONLINE,
   PHONE,
   PRICING_TIERS,
   SITE_NAME,
@@ -30,6 +31,13 @@ function body() {
   const memberships = PRICING_TIERS.filter((t) => t.group === "membership")
     .map((t) => `${t.name} (${t.detail.toLowerCase()}) ${t.price}${t.unit ?? ""}`)
     .join("; ");
+  const longerAt = STUDIO_LIST.filter((s) => LONGER_TERMS_ONLINE[s.slug]);
+  const longer = PRICING_TIERS.filter((t) => t.longerTerms?.length)
+    .map((t) => `${t.name} ${t.longerTerms!.map((l) => `${l.label} ${l.price}${t.unit ?? ""}`).join(", ")}`)
+    .join("; ");
+  const longerLine = longerAt.length
+    ? `\n- Longer terms, cheaper per week (${longerAt.map((s) => s.shortName).join(" and ")}): ${longer}.`
+    : "";
   const packs = PRICING_TIERS.filter((t) => t.group === "pack")
     .map((t) => `${t.name} ${t.price}`)
     .join("; ");
@@ -79,7 +87,7 @@ ${WOMENS_ONLY.name}: ${WOMENS_ONLY.description} Suits ${WOMENS_ONLY.suits}.${WOM
 ## Pricing (same at both studios, AUD)
 
 - Intro offer: 4 classes for ${price("Intro Offer")}. ${tier("Intro Offer")?.note ?? ""}.
-- Weekly memberships (direct debit): ${memberships}.
+- Weekly memberships (direct debit): ${memberships}.${longerLine}
 - Casual and packs: ${packs}.
 - Student memberships are available for current uni or TAFE students.
 

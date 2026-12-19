@@ -3,12 +3,17 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 
 import { PageHero } from "@/components/sections/page-hero";
+import { PricingCard, type PricingCardOption } from "@/components/sections/pricing-card";
 import {
   CRECHE,
   PRICING_TIERS,
   STUDIOS,
   buyUrl,
+  longerTermsShown,
+  mindbodyContractUrl,
   type PricingGroup,
+  type PricingTier,
+  type Studio,
   type StudioSlug,
 } from "@/lib/constants";
 import { withOg } from "@/lib/meta";
@@ -37,6 +42,29 @@ const GROUPS: { group: PricingGroup; title: string; lede: string; cta: string }[
   { group: "student", title: "Student memberships", lede: "For current uni or TAFE students.", cta: "Join" },
   { group: "pack", title: "Casual and class packs", lede: "No lock-in. Buy as you go.", cta: "Buy" },
 ];
+
+const dollars = (p: string) => Number(p.replace(/[^0-9.]/g, ""));
+
+/** The tile's price options: the standard term first, then any 6- and 12-month terms switched on for this studio. */
+function cardOptions(tier: PricingTier, studio: Studio): PricingCardOption[] {
+  const base: PricingCardOption = { label: "12 weeks", price: tier.price, unit: tier.unit, note: tier.note, href: buyUrl(tier, studio) };
+  const longer = longerTermsShown(tier, studio.slug);
+  if (!longer.length) return [base];
+  return [
+    base,
+    ...longer.map((t) => {
+      const pct = Math.round((1 - dollars(t.price) / dollars(tier.price)) * 100);
+      return {
+        label: t.label,
+        price: t.price,
+        unit: tier.unit,
+        note: `${t.label.replace(/s$/, "").replace(" ", "-")} minimum (${t.weeks} weeks)`,
+        href: mindbodyContractUrl(studio.mindbody.studioId, t.contractIds[studio.slug]),
+        save: pct > 0 ? `Save ${pct}%` : undefined,
+      };
+    }),
+  ];
+}
 
 export default function PricingPage({ params }: Props) {
   if (!isStudioSlug(params.studio)) notFound();
@@ -80,36 +108,15 @@ export default function PricingPage({ params }: Props) {
                   } ${tiers.length === 5 ? "xl:grid-cols-5" : ""}`}
                 >
                   {tiers.map((tier) => (
-                    <article
+                    <PricingCard
                       key={tier.name}
-                      className={`flex flex-col rounded-sm border p-6 ${
-                        tier.featured ? "border-brown bg-brown text-cream" : "border-brown/15 bg-cement-50"
-                      }`}
-                    >
-                      <h3 className={`text-lg ${tier.featured ? "!text-cream" : ""}`}>{tier.name}</h3>
-                      <p className={`mt-1 text-sm ${tier.featured ? "text-cream/80" : "text-charcoal/75"}`}>
-                        {tier.detail}
-                      </p>
-                      <p className="mt-4 flex items-baseline gap-1">
-                        <span className="tabular text-4xl font-semibold">{tier.price}</span>
-                        {tier.unit && <span className="text-sm opacity-75">{tier.unit}</span>}
-                      </p>
-                      {tier.note && (
-                        <p className={`mt-2 text-xs ${tier.featured ? "text-cream/75" : "text-brown/75"}`}>
-                          {tier.note}
-                        </p>
-                      )}
-                      <div className="flex-1" />
-                      <a
-                        href={buyUrl(tier, studio)}
-                        aria-label={`${cta} ${tier.name} at ${studio.shortName}, ${tier.price}${tier.unit ?? ""}`}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className={`btn btn-sm mt-6 w-full ${tier.featured ? "btn-light" : "btn-primary"}`}
-                      >
-                        {cta}
-                      </a>
-                    </article>
+                      name={tier.name}
+                      detail={tier.detail}
+                      featured={tier.featured}
+                      cta={cta}
+                      studioName={studio.shortName}
+                      options={cardOptions(tier, studio)}
+                    />
                   ))}
                 </div>
               </div>
