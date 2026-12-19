@@ -61,8 +61,9 @@ Live-site baseline, Squarespace Analytics 27 Aug - 25 Nov 2026: 3,044 visits, 2,
 
 ## 2b. Hosting account (owner, before launch)
 - [x] Vercel on the **Pro** plan (owner confirmed 19 Dec).
-- [ ] 2FA on the Vercel and GitHub accounts.
-- [ ] A second owner on the Vercel team (business owner or a business email), and a spend limit (Settings > Billing).
+- [x] 2FA on the Vercel and GitHub accounts (owner confirmed 19 Dec).
+- [x] Vercel spend limit set (owner confirmed 19 Dec).
+- [ ] A second owner on the Vercel team (business owner or a business email). Not a launch blocker.
 - [x] Recovr tokens stored as locked environment variables (lock icon in Vercel, checked 15 Dec).
 
 ## 3. Vercel settings (Production environment)
