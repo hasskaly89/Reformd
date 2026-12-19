@@ -60,7 +60,7 @@ Live-site baseline, Squarespace Analytics 27 Aug - 25 Nov 2026: 3,044 visits, 2,
 - [ ] Studio form and pop-up: submit a test lead per studio. Confirm it appears on that location's Recovr Leads board with source "Website ...", and that the Lead received SMS arrives with a working link.
 
 ## 2b. Hosting account (owner, before launch)
-- [ ] Vercel on the **Pro** plan (Settings > Billing). Hobby is non-commercial only.
+- [x] Vercel on the **Pro** plan (owner confirmed 19 Dec).
 - [ ] 2FA on the Vercel and GitHub accounts.
 - [ ] A second owner on the Vercel team (business owner or a business email), and a spend limit (Settings > Billing).
 - [x] Recovr tokens stored as locked environment variables (lock icon in Vercel, checked 15 Dec).
