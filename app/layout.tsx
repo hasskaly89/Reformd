@@ -8,11 +8,13 @@ import { IntroPopup } from "@/components/sections/intro-popup";
 import { FeedbackButton } from "@/components/layout/feedback-button";
 import { GoogleAnalytics } from "@/components/layout/google-analytics";
 import { MetaPixel } from "@/components/layout/meta-pixel";
+import { Motion } from "@/components/motion/motion";
 import { SITE_NAME, SITE_TAGLINE, SITE_URL } from "@/lib/constants";
 import { DEFAULT_OG_IMAGE } from "@/lib/meta";
 import { ALLOW_INDEXING } from "@/lib/site-env";
 
 import "./globals.css";
+import "./motion.css";
 
 /**
  * Display font: Roc Grotesk Wide Bold from the Adobe Fonts web project
@@ -90,6 +92,7 @@ export default function RootLayout({
         <FeedbackButton />
         <MetaPixel />
         <GoogleAnalytics />
+        <Motion />
       </body>
     </html>
   );

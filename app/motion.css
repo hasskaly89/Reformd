@@ -1,0 +1,57 @@
+/*
+ * Desktop motion (1024px+, and only when the visitor hasn't asked for reduced motion).
+ * Mobile and reduced-motion visitors get the site exactly as without this file.
+ *
+ * 1. Hero: text settles in on load (CSS only, no JS); the photo eases from a slight zoom.
+ *    The photo is never faded, so the largest image paints immediately (LCP).
+ * 2. Scroll reveal: <Motion /> tags blocks below the hero with [data-reveal] and adds
+ *    html.motion. Content is only hidden once that script has run, so it is always
+ *    visible to Google, to slow connections and if the script fails.
+ * 3. Hover: photos inside links ease in 3% within their frame.
+ */
+
+@media (min-width: 1024px) and (prefers-reduced-motion: no-preference) {
+  /* 1. Hero on load */
+  @keyframes motion-rise {
+    from { opacity: 0; transform: translateY(14px); }
+    to { opacity: 1; transform: none; }
+  }
+  @keyframes motion-settle {
+    from { transform: scale(1.05); }
+    to { transform: none; }
+  }
+  main > section:first-of-type .eyebrow,
+  main > section:first-of-type h1,
+  main > section:first-of-type h1 ~ * {
+    animation: motion-rise 700ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  }
+  main > section:first-of-type .eyebrow { animation-delay: 40ms; }
+  main > section:first-of-type h1 { animation-delay: 120ms; }
+  main > section:first-of-type h1 + * { animation-delay: 220ms; }
+  main > section:first-of-type h1 + * + * { animation-delay: 300ms; }
+  main > section:first-of-type h1 + * + * + * { animation-delay: 380ms; }
+  main > section:first-of-type h1 + * + * + * ~ * { animation-delay: 440ms; }
+  main > section:first-of-type img {
+    animation: motion-settle 1600ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  }
+
+  /* 2. Scroll reveal (only once <Motion /> has switched it on) */
+  html.motion [data-reveal] {
+    transition:
+      opacity 700ms cubic-bezier(0.2, 0.7, 0.2, 1),
+      transform 700ms cubic-bezier(0.2, 0.7, 0.2, 1);
+    transition-delay: calc(var(--reveal-i, 0) * 90ms);
+  }
+  html.motion [data-reveal]:not(.is-in) {
+    opacity: 0;
+    transform: translateY(18px);
+  }
+
+  /* 3. Hover on photos inside links and cards */
+  main a img {
+    transition: transform 700ms cubic-bezier(0.2, 0.7, 0.2, 1);
+  }
+  main a:hover img {
+    transform: scale(1.03);
+  }
+}
