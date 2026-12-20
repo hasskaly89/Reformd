@@ -45,7 +45,7 @@ export default function ContactPage() {
               href={s.mapsEmbed.replace("&output=embed", "")}
               target="_blank"
               rel="noreferrer"
-              className="mt-1 inline-block py-2 text-sm text-brown underline-offset-4 hover:underline"
+              className="mt-1 inline-flex min-h-[44px] items-center text-sm text-brown underline-offset-4 hover:underline"
             >
               Get directions →
             </a>

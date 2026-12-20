@@ -12,7 +12,7 @@ export function ClassFormats() {
           eyebrow="Class formats"
           title="A class for every goal."
           aside={
-            <Link href="/classes" className="text-sm text-brown underline-offset-4 hover:underline">
+            <Link href="/classes" className="inline-flex min-h-[44px] items-center text-sm text-brown underline-offset-4 hover:underline">
               See all classes →
             </Link>
           }

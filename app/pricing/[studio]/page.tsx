@@ -70,18 +70,25 @@ export default function PricingPage({ params }: Props) {
   if (!isStudioSlug(params.studio)) notFound();
   const studio = STUDIOS[params.studio];
   const other = STUDIOS[studio.slug === "cecil-hills" ? "kings-park" : "cecil-hills"];
+  const intro = PRICING_TIERS.find((t) => t.group === "intro");
+  const fromWeekly = PRICING_TIERS.filter((t) => t.group === "membership").sort((a, b) => dollars(a.price) - dollars(b.price))[0];
 
   return (
     <>
       <PageHero
+        compact
         eyebrow={`${studio.shortName} · Pricing`}
         title="Simple pricing. No surprises."
-        lede="Same prices at both studios."
+        lede={
+          intro && fromWeekly
+            ? `Start with ${intro.detail.split(",")[0]} for ${intro.price}. Memberships from ${fromWeekly.price} a week. Same prices at both studios.`
+            : "Same prices at both studios."
+        }
       />
 
       <section className="bg-cream">
-        <div className="container-tight section">
-          <div className="flex flex-wrap gap-3">
+        <div className="container-tight pb-10 pt-6 md:py-24">
+          <div className="flex flex-wrap gap-2 sm:gap-3">
             <Link
               href={`/pricing/${other.slug}`}
               className="btn btn-sm btn-outline"
@@ -96,10 +103,10 @@ export default function PricingPage({ params }: Props) {
             </Link>
           </div>
 
-          {GROUPS.map(({ group, title, lede, cta }) => {
+          {GROUPS.map(({ group, title, lede, cta }, gi) => {
             const tiers = PRICING_TIERS.filter((t) => t.group === group);
             return (
-              <div key={group} className="mt-14">
+              <div key={group} className={gi === 0 ? "mt-8 md:mt-14" : "mt-14"}>
                 <h2 className="text-3xl md:text-4xl">{title}</h2>
                 <p className="mt-2 text-charcoal/75">{lede}</p>
                 <div

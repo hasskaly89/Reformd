@@ -17,8 +17,8 @@ export function StudioDetail({ studio }: { studio: Studio }) {
   const facts = [
     `${FIRST_VISIT.classMinutes}-minute classes, small groups, every level welcome`,
     hasCreche ? `Weekday creche: ${CRECHE.price} a session, free with ${CRECHE.freeWith}` : null,
-    `${studio.address}, ${studio.suburb}`,
   ].filter(Boolean) as string[];
+  const directionsUrl = studio.mapsEmbed.replace("&output=embed", "");
 
   return (
     <>
@@ -29,10 +29,28 @@ export function StudioDetail({ studio }: { studio: Studio }) {
         <div className="container-tight grid gap-8 pb-12 pt-8 md:pb-16 md:pt-10 lg:grid-cols-2 lg:gap-x-12 lg:gap-y-8 lg:pb-20 lg:pt-12">
           <div className="lg:col-start-1 lg:row-start-1">
             <p className="eyebrow">{studio.region}</p>
-            <h1 className="mt-5 text-[2.5rem] sm:text-5xl md:text-6xl lg:text-[3.5rem] xl:text-6xl">
+            <h1 className="mt-5 text-[2.125rem] min-[375px]:text-[2.5rem] sm:text-5xl md:text-6xl lg:text-[3.5rem] xl:text-6xl">
               Reformer Pilates in {studio.suburb}
             </h1>
-            <p className="mt-5 max-w-md text-lg text-charcoal/75">{studio.blurb}</p>
+            {/* Where: the first thing a "pilates near me" visitor checks */}
+            <div className="mt-4 flex max-w-md items-start gap-2.5 text-base text-charcoal/85">
+              <svg aria-hidden viewBox="0 0 24 24" className="mt-1 h-4 w-4 shrink-0 fill-brown">
+                <path d="M12 2a7 7 0 0 0-7 7c0 5.2 7 13 7 13s7-7.8 7-13a7 7 0 0 0-7-7zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5z" />
+              </svg>
+              <p>
+                <span className="sr-only">Address: </span>
+                {studio.address}, {studio.suburb} {studio.state} {studio.postcode}
+                <a
+                  href={directionsUrl}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="-my-3 ml-2 inline-flex min-h-[44px] items-center whitespace-nowrap font-medium text-brown underline underline-offset-4"
+                >
+                  Directions →
+                </a>
+              </p>
+            </div>
+            <p className="mt-4 max-w-md text-lg text-charcoal/75">{studio.blurb}</p>
             {rating && (
               <a href={rating.url} target="_blank" rel="noopener noreferrer" className="mt-6 inline-flex items-center gap-3">
                 <span className="font-display text-3xl font-semibold leading-none text-brown tabular">{rating.rating}</span>
@@ -71,10 +89,7 @@ export function StudioDetail({ studio }: { studio: Studio }) {
         </div>
       </section>
 
-      <Testimonials />
-      <FirstVisit />
-
-      {/* Visit: map + address/hours/facilities */}
+      {/* Visit: map + address/hours/facilities, straight after the hero so "near me" is answered early */}
       <section className="container-tight section grid gap-10 lg:grid-cols-2 lg:gap-12">
         <div className="aspect-[4/3] overflow-hidden rounded-sm border border-brown/15 bg-cement-100">
           <iframe
@@ -97,14 +112,14 @@ export function StudioDetail({ studio }: { studio: Studio }) {
             </address>
             <div className="mt-1 flex flex-col items-start">
               <a
-                href={studio.mapsEmbed.replace("&output=embed", "")}
+                href={directionsUrl}
                 target="_blank"
                 rel="noreferrer"
-                className="py-2.5 text-sm text-brown underline-offset-4 hover:underline"
+                className="inline-flex min-h-[44px] items-center text-sm text-brown underline-offset-4 hover:underline"
               >
                 Get directions →
               </a>
-              <a href={`tel:${studio.phone.replace(/\s/g, "")}`} className="py-2 text-lg tabular text-brown">
+              <a href={`tel:${studio.phone.replace(/\s/g, "")}`} className="inline-flex min-h-[44px] items-center text-lg tabular text-brown">
                 {studio.phone}
               </a>
             </div>
@@ -133,6 +148,9 @@ export function StudioDetail({ studio }: { studio: Studio }) {
         </div>
       </section>
 
+      <Testimonials />
+      <FirstVisit />
+
       {/* Classes at this studio */}
       <section className="bg-cement-50">
         <div className="container-tight section">
@@ -140,7 +158,7 @@ export function StudioDetail({ studio }: { studio: Studio }) {
             eyebrow={`Classes in ${studio.suburb}`}
             title="Our classes"
             aside={
-              <Link href="/classes" className="text-sm text-brown underline-offset-4 hover:underline">
+              <Link href="/classes" className="inline-flex min-h-[44px] items-center text-sm text-brown underline-offset-4 hover:underline">
                 Compare all classes →
               </Link>
             }

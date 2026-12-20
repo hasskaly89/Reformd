@@ -8,9 +8,9 @@ export function Hero() {
     <section className="bg-gradient-to-b from-cream to-cement-100/60">
       <div className="container-tight grid gap-10 pb-12 pt-8 md:pb-16 md:pt-10 lg:grid-cols-2 lg:items-start lg:gap-12 lg:pb-20 lg:pt-12">
         <div className="lg:pt-2">
-          <p className="eyebrow">Reformer Pilates · Cecil Hills &amp; Kings Park</p>
+          <p className="eyebrow"><span className="whitespace-nowrap">Reformer Pilates</span> · <span className="whitespace-nowrap">Cecil Hills &amp; Kings Park</span></p>
 
-          <h1 className="mt-6 text-[2.5rem] sm:text-5xl md:text-6xl lg:text-[3.5rem] xl:text-[4rem]">
+          <h1 className="mt-6 text-[2.125rem] min-[375px]:text-[2.5rem] sm:text-5xl md:text-6xl lg:text-[3.5rem] xl:text-[4rem]">
             Redefine strength, reform your body.
           </h1>
 

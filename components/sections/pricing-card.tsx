@@ -73,7 +73,7 @@ export function PricingCard({ name, detail, featured, cta, studioName, options }
                 aria-checked={on}
                 aria-label={opt.label}
                 onClick={() => setI(idx)}
-                className={`rounded-full px-1.5 py-1.5 transition-colors ${
+                className={`min-h-[40px] rounded-full px-1.5 py-1.5 transition-colors ${
                   on
                     ? featured
                       ? "bg-cream text-brown"

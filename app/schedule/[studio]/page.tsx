@@ -40,50 +40,51 @@ export default function SchedulePage({ params }: Props) {
   return (
     <>
       <PageHero
+        compact
         eyebrow={`${studio.shortName} · Live schedule`}
         title={<>Book your next class.</>}
         lede="Tap a class to reserve your spot."
       />
 
       <section className="bg-cream">
-        <div className="container-tight section">
-          <div>
-            <div className="flex flex-wrap gap-3">
-              <Link
-                href={`/schedule/${other.slug}`}
-                className="btn btn-sm btn-outline"
-              >
-                Switch to {other.shortName} →
-              </Link>
-              <a
-                href={studio.mindbody.introOfferUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="btn btn-sm btn-primary"
-              >
-                New here? 4 classes for $49
-              </a>
-              <a
-                href={mindbodyTimetableUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="btn btn-sm btn-outline"
-              >
-                Open in Mindbody ↗
-              </a>
-              <Link
-                href={`/pricing/${studio.slug}`}
-                className="btn btn-sm btn-outline"
-              >
-                See pricing
-              </Link>
-            </div>
+        <div className="container-tight pb-10 pt-6 md:py-24">
+          {/* Two actions only above the timetable, so the class times start on the first screen */}
+          <div className="flex flex-wrap gap-2 sm:gap-3">
+            <a
+              href={studio.mindbody.introOfferUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="btn btn-sm btn-primary"
+            >
+              New here? 4 classes for $49
+            </a>
+            <Link
+              href={`/schedule/${other.slug}`}
+              className="btn btn-sm btn-outline"
+            >
+              Switch to {other.shortName} →
+            </Link>
           </div>
 
-          <div>
-            <div className="mt-10 rounded-lg border border-brown/10 bg-cement-50 p-4 md:p-8">
-              <MindbodySchedule widgetId={studio.mindbody.scheduleWidgetId} fallbackUrl={mindbodyTimetableUrl} />
-            </div>
+          <div className="mt-6 rounded-lg border border-brown/10 bg-cement-50 p-3 sm:p-4 md:mt-10 md:p-8">
+            <MindbodySchedule widgetId={studio.mindbody.scheduleWidgetId} fallbackUrl={mindbodyTimetableUrl} />
+          </div>
+
+          <div className="mt-6 flex flex-wrap gap-2 sm:gap-3">
+            <a
+              href={mindbodyTimetableUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="btn btn-sm btn-outline"
+            >
+              Open in Mindbody ↗
+            </a>
+            <Link
+              href={`/pricing/${studio.slug}`}
+              className="btn btn-sm btn-outline"
+            >
+              See pricing
+            </Link>
           </div>
         </div>
       </section>

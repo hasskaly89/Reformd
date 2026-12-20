@@ -121,3 +121,9 @@ button.rounded-full {
 [data-repu-inline] [data-repu-track] > div > div:nth-child(2) {
   margin-top: 0 !important;
 }
+/* Its previous/next arrows render at 34px; lift them to a 44px tap target. */
+[data-repu-inline] button[aria-label="Previous reviews"],
+[data-repu-inline] button[aria-label="Next reviews"] {
+  min-width: 44px !important;
+  min-height: 44px !important;
+}

@@ -15,21 +15,21 @@ export function SiteFooter() {
     <footer className="bg-brown text-sm text-cream/70">
       <div className="container-tight grid gap-8 py-10 md:grid-cols-[1fr_auto_auto] md:items-start md:gap-14">
         <div>
-          <Link href="/" aria-label="Reformd Pilates home">
+          <Link href="/" aria-label="Reformd Pilates home" className="-my-3 inline-block py-3">
             <Image src="/images/logo-cement.svg" alt="Reformd Pilates" width={140} height={26} className="h-5 w-auto" />
           </Link>
-          <a href={PHONE_HREF} className="mt-3 inline-block py-2.5 tabular text-cream hover:text-cement">
+          <a href={PHONE_HREF} className="mt-3 inline-block py-3 tabular text-cream hover:text-cement">
             {PHONE}
           </a>
           <div className="flex gap-5">
-            <a href={SOCIAL_LINKS.instagram} target="_blank" rel="noreferrer" className="inline-block py-2.5 hover:text-cream">
+            <a href={SOCIAL_LINKS.instagram} target="_blank" rel="noreferrer" className="inline-block py-3 hover:text-cream">
               Instagram
             </a>
-            <a href={SOCIAL_LINKS.facebook} target="_blank" rel="noreferrer" className="inline-block py-2.5 hover:text-cream">
+            <a href={SOCIAL_LINKS.facebook} target="_blank" rel="noreferrer" className="inline-block py-3 hover:text-cream">
               Facebook
             </a>
             {SOCIAL_LINKS.tiktok && (
-              <a href={SOCIAL_LINKS.tiktok} target="_blank" rel="noreferrer" className="inline-block py-2.5 hover:text-cream">
+              <a href={SOCIAL_LINKS.tiktok} target="_blank" rel="noreferrer" className="inline-block py-3 hover:text-cream">
                 TikTok
               </a>
             )}
@@ -54,7 +54,7 @@ export function SiteFooter() {
         <ul className="grid grid-cols-2 gap-x-6 md:grid-cols-1">
           {FOOTER_LINKS.map((l) => (
             <li key={l.href}>
-              <Link href={l.href} className="inline-block py-2 hover:text-cream">
+              <Link href={l.href} className="inline-block py-3 hover:text-cream">
                 {l.label}
               </Link>
             </li>
