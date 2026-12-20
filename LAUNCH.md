@@ -26,7 +26,7 @@ Everything here happens at or just before the switch from Squarespace. Until ste
 - [ ] Mindbody Kings Park timetable still starts Mon 7:00am and Thu 5:00am in January. Studio team to update it so the live schedule matches the published hours.
 - [ ] Recovr: Kings Park "First Booking Welcome" SMS says arrive 5 minutes early; first visits are 10.
 - [ ] Google Business Profile hours for both studios: no owner assigned yet.
-- [ ] Test purchase: one $49 Intro Offer per studio, then refund (Selina or anyone authorised).
+- [x] Test purchase: dropped (owner, 20 Dec). The $49 links are the same ones already selling through the Recovr welcome text, checkout is Mindbody's own, and every purchase link was checked against Mindbody instead (section 2).
 - [ ] Skill Lab | Light Spring Tension (both studios, Fridays) is on Mindbody but not on the site yet: owner to decide.
 - [x] Infinite Student: $65/wk, 12-week minimum, uni/TAFE ID, free creche; codes Cecil Hills 140, Kings Park 142 (read from Mindbody, 16 Dec).
 - [ ] Google Business Profile: update both studios' hours to match the new class times (the site is updated; Google is separate).
@@ -55,8 +55,8 @@ Live-site baseline, Squarespace Analytics 27 Aug - 25 Nov 2026: 3,044 visits, 2,
 - [ ] Trialus (Google lead capture landing page) stays as it is. No change needed.
 
 ## 2. Transactions (test with a real, approved customer account)
-- [ ] In a private/incognito window, open every pricing tile at both studios and confirm the product, price and terms Mindbody shows.
-- [ ] Complete one intro-offer purchase per studio. Confirm the payment, the confirmation email and the booking in Mindbody.
+- [x] Every Mindbody link on the site checked against Mindbody (20 Dec, 24 links across home, pricing, studio, schedule, creche, classes and private sessions pages): both $49 offers open "Intro Offer | 4 for $49" at $49.00; Lite/Essentials/Elevate/Accelerate open the 1/2/3/4-classes-a-week contracts at $30/$47/$65/$69; Infinite opens "Unlimited P/W" at $85; the three student contracts at $40/$45/$65; packs $35/$310/$599; creche $5. Matches the site at both studios.
+- [x] Paid intro-offer test purchase: dropped by owner (20 Dec), see section 1.
 - [ ] Studio form and pop-up: submit a test lead per studio. Confirm it appears on that location's Recovr Leads board with source "Website ...", and that the Lead received SMS arrives with a working link.
 
 ## 2b. Hosting account (owner, before launch)
@@ -80,7 +80,7 @@ Live-site baseline, Squarespace Analytics 27 Aug - 25 Nov 2026: 3,044 visits, 2,
 - [ ] Adobe Fonts kit `kkx7tho`: allowed domains include the production domain.
 
 ## 4. Go live (target: Thursday 17 Dec 2026, morning; fallback Tuesday 27 Jan 2027)
-Go/no-go: test lead per studio lands on the Recovr Leads board, and one $49 purchase per studio completes. Pre-launch check (8 Dec): 32 page views at iPhone 13 and 1440px, no console errors, overflow, broken images or dead links; 109/116 launch checks pass (the other 7 test the real domain and pass after DNS).
+Go/no-go: test lead per studio lands on the Recovr Leads board (Cecil Hills passed 19 Dec; Kings Park still to run). Purchase links verified 20 Dec. Pre-launch check (8 Dec): 32 page views at iPhone 13 and 1440px, no console errors, overflow, broken images or dead links; 109/116 launch checks pass (the other 7 test the real domain and pass after DNS).
 - [ ] Owner checks the ClassPass ratings still read 4.9 (1,000+) Cecil Hills and 4.8 (500+) Kings Park; update `CLASSPASS_RATINGS` if not.
 - [ ] Merge the PR into `main` (owner's explicit go). Vercel builds Production.
 - [ ] Indexing is automatic (`lib/site-env.ts`, 16 Dec): it turns on only for a production build whose Vercel production domain is reformdpilates.com.au, so a vercel.app copy is never indexed. Do NOT set `ALLOW_INDEXING` unless you need to force it (`true`/`false`, production only; previews are always blocked). After the first production build on the real domain, check `/robots.txt` shows `Allow: /`. Confirm `NEXT_PUBLIC_GA4_ID` from section 3 is there too.
