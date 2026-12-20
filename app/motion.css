@@ -55,3 +55,11 @@
     transform: scale(1.03);
   }
 }
+
+/* Printing: show everything, whether or not it has been scrolled into view yet. */
+@media print {
+  html.motion [data-reveal] {
+    opacity: 1 !important;
+    transform: none !important;
+  }
+}
