@@ -6,7 +6,7 @@ import { StudioOfferForm } from "@/components/sections/studio-offer-form";
 import { Testimonials } from "@/components/sections/testimonials";
 import { ImageSlot } from "@/components/ui/image-slot";
 import { SectionHeading } from "@/components/ui/section-heading";
-import { CLASSPASS_RATINGS, CRECHE, FIRST_VISIT, SOCIAL_LINKS, STUDIOS, type Studio } from "@/lib/constants";
+import { CLASSPASS_RATINGS, CRECHE, FIRST_VISIT, STUDIOS, type Studio } from "@/lib/constants";
 import { JsonLd, studioClasses, studioFaqs, studioJsonLd } from "@/lib/seo";
 
 export function StudioDetail({ studio }: { studio: Studio }) {
@@ -238,7 +238,7 @@ export function StudioDetail({ studio }: { studio: Studio }) {
             <a href="#claim" className="btn btn-light">
               Claim my 4 classes
             </a>
-            <a href={SOCIAL_LINKS.instagram} target="_blank" rel="noopener noreferrer" className="btn btn-outline-light">
+            <a href={`https://www.instagram.com/${studio.instagram}/`} target="_blank" rel="noopener noreferrer" className="btn btn-outline-light">
               Message us on Instagram
             </a>
           </div>

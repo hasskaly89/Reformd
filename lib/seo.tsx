@@ -119,7 +119,7 @@ export function studioJsonLd(studio: Studio) {
         name,
         value: true,
       })),
-      sameAs: [SOCIAL_LINKS.instagram, SOCIAL_LINKS.facebook, SOCIAL_LINKS.tiktok],
+      sameAs: [`https://www.instagram.com/${studio.instagram}/`, SOCIAL_LINKS.facebook, SOCIAL_LINKS.tiktok],
       parentOrganization: { "@type": "Organization", name: SITE_NAME, url: SITE_URL },
     },
     {
