@@ -6,7 +6,8 @@ import { withOg } from "@/lib/meta";
 
 export const metadata: Metadata = withOg({
   title: "Contact",
-  description: "Contact Reformd Pilates: phone, studio addresses in Cecil Hills and Kings Park, class times and Instagram.",
+  description:
+    "Contact Reformd Pilates: phone, studio emails, addresses in Cecil Hills and Kings Park, class times and the $49 intro offer.",
   alternates: { canonical: "/contact" },
 });
 
@@ -26,7 +27,7 @@ export default function ContactPage() {
             <a href={SOCIAL_LINKS.instagram} target="_blank" rel="noopener noreferrer" className="text-brown underline underline-offset-4">
               message us on Instagram
             </a>
-            , or drop into either studio before or after a class. The team at the desk can help with memberships,
+            , email your studio below, or drop in before or after a class. The team at the desk can help with memberships,
             bookings and the creche.
           </>
         }
@@ -48,7 +49,23 @@ export default function ContactPage() {
             >
               Get directions →
             </a>
-            <p className="eyebrow mt-6">Class times</p>
+            <p className="mt-2 text-lg">
+              <a href={`mailto:${s.email}`} className="text-brown underline underline-offset-4 [overflow-wrap:anywhere]">
+                {s.email}
+              </a>
+            </p>
+            <div className="mt-6">
+              <p className="text-sm text-charcoal/75">New here? 4 classes for $49, new clients only.</p>
+              <a
+                href={s.mindbody.introOfferUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="btn btn-primary mt-3"
+              >
+                Claim $49 at {s.shortName} <span aria-hidden>→</span>
+              </a>
+            </div>
+            <p className="eyebrow mt-8">Class times</p>
             <ul className="mt-3 max-w-sm space-y-1.5 text-sm">
               {s.hours.map((h) => (
                 <li key={h.day} className="flex justify-between gap-4">

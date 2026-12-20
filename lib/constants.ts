@@ -59,6 +59,8 @@ export type Studio = {
   postcode: string;
   state: "NSW";
   phone: string;
+  /** Studio email, shown on /contact and in the studio JSON-LD (owner approved 20 Dec 2026) */
+  email: string;
   /** Google Maps embed query (`output=embed`) */
   mapsEmbed: string;
   /**
@@ -122,6 +124,7 @@ export const STUDIOS: Record<StudioSlug, Studio> = {
     postcode: "2171",
     state: "NSW",
     phone: PHONE,
+    email: "cecilhills@reformdpilates.com.au",
     mapsEmbed:
       "https://www.google.com/maps?q=Shop+1A+Cecil+Hills+Shopping+Centre,+1+Lancaster+Ave,+Cecil+Hills+NSW+2171&output=embed",
     hours: [
@@ -158,6 +161,7 @@ export const STUDIOS: Record<StudioSlug, Studio> = {
     postcode: "2148",
     state: "NSW",
     phone: PHONE,
+    email: "kingspark@reformdpilates.com.au",
     mapsEmbed:
       "https://www.google.com/maps?q=6/2+Garling+Rd,+Kings+Park+NSW+2148&output=embed",
     hours: [

@@ -101,6 +101,7 @@ export function studioJsonLd(studio: Studio) {
       image: abs(studio.image),
       priceRange: "$$",
       telephone: studio.phone,
+      email: studio.email,
       address: {
         "@type": "PostalAddress",
         streetAddress: studio.address,

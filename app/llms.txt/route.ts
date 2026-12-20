@@ -48,6 +48,7 @@ function body() {
       `### ${s.name}`,
       `- Address: ${s.address}, ${s.suburb} ${s.state} ${s.postcode}`,
       `- Phone: ${s.phone}`,
+      `- Email: ${s.email}`,
       `- Nearby: ${s.nearby.join(", ")}`,
       ...(rating ? [`- ClassPass rating: ${rating.rating} from ${rating.count} ratings`] : []),
       `- [Studio page](${url(`/studios/${s.slug}`)}): map, hours, facilities, FAQs`,
