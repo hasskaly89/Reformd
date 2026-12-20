@@ -19,7 +19,7 @@ export function Hero() {
           </p>
 
           <p className="mt-8 text-sm font-semibold text-brown">Try 4 classes for $49 at:</p>
-          <div className="mt-3 flex flex-wrap gap-3">
+          <div className="mt-3 grid max-w-md grid-cols-2 gap-3">
             {STUDIO_LIST.map((s) => (
               <a
                 key={s.slug}
