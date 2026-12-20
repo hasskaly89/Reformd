@@ -29,7 +29,7 @@ export default function ClassesPage() {
             <article key={format.slug} id={format.slug} className="flex scroll-mt-24 flex-col">
               <ImageSlot
                 src={format.image}
-                alt={`${format.name} class at Reformd Pilates${format.imageStudio ? ` ${STUDIOS[format.imageStudio].shortName}` : ""}`}
+                alt={format.imageAlt ?? `${format.name} class at Reformd Pilates${format.imageStudio ? ` ${STUDIOS[format.imageStudio].shortName}` : ""}`}
                 aspect="aspect-[4/5]"
                 sizes="(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw"
                 className="rounded-sm"

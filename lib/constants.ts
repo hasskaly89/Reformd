@@ -310,6 +310,8 @@ export type ClassFormat = {
   image?: string;
   /** Studio the photo was taken at, when verified (named in alt text) */
   imageStudio?: StudioSlug;
+  /** Alt text override, for a photo that shows the studio rather than this exact class */
+  imageAlt?: string;
   /** Recommended first class for beginners */
   beginner?: boolean;
   availableAt: StudioSlug[];
@@ -367,6 +369,9 @@ export const CLASS_FORMATS: ClassFormat[] = [
     name: "Flow",
     tagline: "A blend of mat and reformer Pilates: controlled movement, strength, stability and core work for a full-body workout. All fitness levels.",
     variants: ["Mat x Reformer"],
+    // Stand-in until a mat x reformer photo is shot: October 2026 shoot, Cecil Hills (as on /about)
+    image: "/images/shoot/instructor-guiding.jpg",
+    imageAlt: "Smiling instructor guiding a member through a kneeling reformer exercise at Reformd Pilates Cecil Hills",
     availableAt: ["cecil-hills", "kings-park"],
   },
 ];

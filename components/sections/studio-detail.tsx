@@ -168,7 +168,7 @@ export function StudioDetail({ studio }: { studio: Studio }) {
               <Link key={c.slug} href={`/classes#${c.slug}`} className="group">
                 <ImageSlot
                   src={c.image}
-                  alt={`${c.name} class at Reformd Pilates${c.imageStudio ? ` ${STUDIOS[c.imageStudio].shortName}` : ""}`}
+                  alt={c.imageAlt ?? `${c.name} class at Reformd Pilates${c.imageStudio ? ` ${STUDIOS[c.imageStudio].shortName}` : ""}`}
                   aspect="aspect-[4/5]"
                   sizes="(min-width: 1024px) 16vw, (min-width: 768px) 33vw, 50vw"
                   className="rounded-sm"

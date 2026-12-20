@@ -29,7 +29,7 @@ export function ClassFormats() {
               )}
               <ImageSlot
                 src={f.image}
-                alt={`${f.name} class at Reformd Pilates${f.imageStudio ? ` ${STUDIOS[f.imageStudio].shortName}` : ""}`}
+                alt={f.imageAlt ?? `${f.name} class at Reformd Pilates${f.imageStudio ? ` ${STUDIOS[f.imageStudio].shortName}` : ""}`}
                 aspect="aspect-[4/5]"
                 sizes="(min-width: 1024px) 16vw, 50vw"
                 className="rounded-sm"
