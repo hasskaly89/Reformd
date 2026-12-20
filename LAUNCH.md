@@ -57,7 +57,7 @@ Live-site baseline, Squarespace Analytics 27 Aug - 25 Nov 2026: 3,044 visits, 2,
 ## 2. Transactions (test with a real, approved customer account)
 - [x] Every Mindbody link on the site checked against Mindbody (20 Dec, 24 links across home, pricing, studio, schedule, creche, classes and private sessions pages): both $49 offers open "Intro Offer | 4 for $49" at $49.00; Lite/Essentials/Elevate/Accelerate open the 1/2/3/4-classes-a-week contracts at $30/$47/$65/$69; Infinite opens "Unlimited P/W" at $85; the three student contracts at $40/$45/$65; packs $35/$310/$599; creche $5. Matches the site at both studios.
 - [x] Paid intro-offer test purchase: dropped by owner (20 Dec), see section 1.
-- [ ] Studio form and pop-up: submit a test lead per studio. Confirm it appears on that location's Recovr Leads board with source "Website ...", and that the Lead received SMS arrives with a working link.
+- [x] (Passed both studios 19 Dec, see section 4.) Studio form and pop-up: submit a test lead per studio. Confirm it appears on that location's Recovr Leads board with source "Website ...", and that the Lead received SMS arrives with a working link.
 
 ## 2b. Hosting account (owner, before launch)
 - [x] Vercel on the **Pro** plan (owner confirmed 19 Dec).
