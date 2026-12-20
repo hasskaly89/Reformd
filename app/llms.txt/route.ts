@@ -49,6 +49,7 @@ function body() {
       `- Address: ${s.address}, ${s.suburb} ${s.state} ${s.postcode}`,
       `- Phone: ${s.phone}`,
       `- Email: ${s.email}`,
+      `- Instagram: https://www.instagram.com/${s.instagram}/`,
       `- Nearby: ${s.nearby.join(", ")}`,
       ...(rating ? [`- ClassPass rating: ${rating.rating} from ${rating.count} ratings`] : []),
       `- [Studio page](${url(`/studios/${s.slug}`)}): map, hours, facilities, FAQs`,

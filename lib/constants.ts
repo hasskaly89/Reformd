@@ -82,7 +82,7 @@ export type Studio = {
   region: string;
   /** Neighbouring suburbs, for local SEO copy + schema areaServed */
   nearby: string[];
-  /** Instagram handle (no @). TODO(owner): set per studio if they have their own account */
+  /** Studio Instagram handle (no @). Kings Park: reformdpilates_kingspark (owner, 20 Dec 2026) */
   instagram: string;
   /** Google Maps listing, for "read our reviews" links */
   googleReviewsUrl: string;
@@ -185,7 +185,7 @@ export const STUDIOS: Record<StudioSlug, Studio> = {
     geo: { lat: -33.7453629, lng: 150.9154175 },
     region: "Blacktown, Western Sydney",
     nearby: ["Blacktown", "Quakers Hill", "Marayong", "Kings Langley", "Acacia Gardens", "Glenwood"],
-    instagram: "reformdpilatesstudio",
+    instagram: "reformdpilates_kingspark",
     googleReviewsUrl: "https://www.google.com/maps/search/?api=1&query=Reformd+Pilates+Kings+Park",
     mindbody: mindbodyFor("5749916", "20429556a3a", 100111),
   },
