@@ -140,7 +140,7 @@ export function SiteNav() {
 
   return (
     <>
-      <header className="sticky top-0 z-40 border-b border-cement/40 bg-cream/95 backdrop-blur">
+      <header data-track-location="header" className="sticky top-0 z-40 border-b border-cement/40 bg-cream/95 backdrop-blur">
         <nav className="container-tight flex h-16 items-center justify-between gap-3 md:h-20 md:gap-6">
           <Link href="/" className="shrink-0 py-3" aria-label="Reformd Pilates home">
             <Image
@@ -201,6 +201,7 @@ export function SiteNav() {
       {open && (
         <div
           id="mobile-menu"
+          data-track-location="mobile menu"
           ref={menuRef}
           role="dialog"
           aria-modal="true"
@@ -282,6 +283,7 @@ export function SiteNav() {
       {/* Persistent mobile booking action once the hero is out of view */}
       {!open && !hideBar && (
         <div
+          data-track-location="mobile booking bar"
           className={`fixed inset-x-0 bottom-0 z-30 border-t border-brown/15 bg-cream/95 px-4 pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-3 backdrop-blur transition-transform duration-200 lg:hidden ${
             showBar ? "translate-y-0" : "translate-y-full"
           }`}

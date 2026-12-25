@@ -20,6 +20,9 @@ type Props = {
   cta: string;
   studioName: string;
   options: PricingCardOption[];
+  /** For click tracking: studio slug and pricing group (intro / membership / student / pack) */
+  studio?: string;
+  group?: string;
 };
 
 /**
@@ -27,7 +30,7 @@ type Props = {
  * (12 weeks / 6 months / 12 months); the first option renders on the server,
  * so the default price and link work without JavaScript.
  */
-export function PricingCard({ name, detail, featured, cta, studioName, options }: Props) {
+export function PricingCard({ name, detail, featured, cta, studioName, options, studio, group }: Props) {
   const [i, setI] = useState(0);
   const o = options[i] ?? options[0];
   const muted = featured ? "text-cream/80" : "text-charcoal/75";
@@ -95,6 +98,11 @@ export function PricingCard({ name, detail, featured, cta, studioName, options }
         aria-label={`${cta} ${name}${options.length > 1 ? `, ${o.label}` : ""} at ${studioName}, ${o.price}${o.unit ?? ""}`}
         target="_blank"
         rel="noopener noreferrer"
+        data-plan={name}
+        data-price={`${o.price}${o.unit ?? ""}`}
+        data-term={o.label}
+        data-group={group}
+        data-studio={studio}
         className={`btn btn-sm mt-6 w-full ${featured ? "btn-light" : "btn-primary"}`}
       >
         {cta}

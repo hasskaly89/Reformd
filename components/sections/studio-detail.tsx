@@ -3,10 +3,11 @@ import Link from "next/link";
 import { FirstVisit } from "@/components/sections/first-visit";
 import { InstagramFeed } from "@/components/sections/instagram-feed";
 import { StudioOfferForm } from "@/components/sections/studio-offer-form";
+import { StudioPrices } from "@/components/sections/studio-prices";
 import { Testimonials } from "@/components/sections/testimonials";
 import { ImageSlot } from "@/components/ui/image-slot";
 import { SectionHeading } from "@/components/ui/section-heading";
-import { CLASSPASS_RATINGS, CRECHE, FIRST_VISIT, STUDIOS, type Studio } from "@/lib/constants";
+import { CLASSPASS_RATINGS, CRECHE, FIRST_VISIT, PRICING_TIERS, STUDIOS, type Studio } from "@/lib/constants";
 import { JsonLd, studioClasses, studioFaqs, studioJsonLd } from "@/lib/seo";
 
 export function StudioDetail({ studio }: { studio: Studio }) {
@@ -19,13 +20,18 @@ export function StudioDetail({ studio }: { studio: Studio }) {
     hasCreche ? `Weekday creche: ${CRECHE.price} a session, free with ${CRECHE.freeWith}` : null,
   ].filter(Boolean) as string[];
   const directionsUrl = studio.mapsEmbed.replace("&output=embed", "");
+  const price = (name: string) => PRICING_TIERS.find((t) => t.name === name);
+  const intro = PRICING_TIERS.find((t) => t.group === "intro");
+  const lowest = PRICING_TIERS.filter((t) => t.group === "membership").sort(
+    (a, b) => Number(a.price.replace(/[^0-9.]/g, "")) - Number(b.price.replace(/[^0-9.]/g, "")),
+  )[0];
 
   return (
     <>
       <JsonLd data={studioJsonLd(studio)} />
 
       {/* Hero: keyword H1, proof, and the intro-offer form on the first screen */}
-      <section className="bg-gradient-to-b from-cream to-cement-100/60">
+      <section data-track-location="studio hero" className="bg-gradient-to-b from-cream to-cement-100/60">
         <div className="container-tight grid gap-8 pb-12 pt-8 md:pb-16 md:pt-10 lg:grid-cols-2 lg:gap-x-12 lg:gap-y-8 lg:pb-20 lg:pt-12">
           <div className="lg:col-start-1 lg:row-start-1">
             <p className="eyebrow">{studio.region}</p>
@@ -51,6 +57,19 @@ export function StudioDetail({ studio }: { studio: Studio }) {
               </p>
             </div>
             <p className="mt-4 max-w-md text-lg text-charcoal/75">{studio.blurb}</p>
+            {/* Price on the first screen: "how much" is the next question after "where" */}
+            <p className="mt-4 max-w-md text-base text-charcoal/85">
+              {intro && (
+                <>
+                  <strong className="font-semibold text-brown">{intro.price} intro: {intro.detail.split(",")[0]}</strong> ·{" "}
+                </>
+              )}
+              memberships from {lowest?.price}
+              {lowest?.unit} · casual {price("Casual")?.price}{" "}
+              <a href="#prices" className="whitespace-nowrap font-medium text-brown underline underline-offset-4">
+                See all prices ↓
+              </a>
+            </p>
             {rating && (
               <a href={rating.url} target="_blank" rel="noopener noreferrer" className="mt-6 inline-flex items-center gap-3">
                 <span className="font-display text-3xl font-semibold leading-none text-brown tabular">{rating.rating}</span>
@@ -88,6 +107,8 @@ export function StudioDetail({ studio }: { studio: Studio }) {
           </div>
         </div>
       </section>
+
+      <StudioPrices studio={studio} />
 
       {/* Visit: map + address/hours/facilities, straight after the hero so "near me" is answered early */}
       <section className="container-tight section grid gap-10 lg:grid-cols-2 lg:gap-12">

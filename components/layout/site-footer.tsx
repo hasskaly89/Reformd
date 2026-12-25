@@ -12,7 +12,7 @@ const FOOTER_LINKS = [
 
 export function SiteFooter() {
   return (
-    <footer className="bg-brown text-sm text-cream/70">
+    <footer data-track-location="footer" className="bg-brown text-sm text-cream/70">
       <div className="container-tight grid gap-8 py-10 md:grid-cols-[1fr_auto_auto] md:items-start md:gap-14">
         <div>
           <Link href="/" aria-label="Reformd Pilates home" className="-my-3 inline-block py-3">

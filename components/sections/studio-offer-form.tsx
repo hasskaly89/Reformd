@@ -3,9 +3,8 @@
 import Link from "next/link";
 import { useState } from "react";
 
-import { introCheckoutEvent, trackGa } from "@/components/layout/google-analytics";
-import { trackMeta } from "@/components/layout/meta-pixel";
 import type { Studio } from "@/lib/constants";
+import { introCheckoutEvent, track } from "@/lib/tracking";
 
 type Status = "idle" | "sending" | "redirecting";
 
@@ -51,15 +50,14 @@ export function StudioOfferForm({ studio }: { studio: Studio }) {
         return;
       }
       if (res.ok) {
-        trackMeta("Lead", { content_name: "Studio page intro offer", content_category: studio.slug });
-        void trackGa("generate_lead", { form: "studio page", studio: studio.slug, page_path: `/studios/${studio.slug}` });
+        void track("generate_lead", { form: "studio page", studio: studio.slug, offer: "Intro Offer" }, { event: "Lead" });
       }
     } catch {
       // Network or CRM trouble: still take them to checkout.
     }
     setStatus("redirecting");
     // Waits for GA to confirm (max 800 ms) so the event isn't lost to the redirect; instant when GA is off.
-    await introCheckoutEvent(checkout, `form:/studios/${studio.slug}`);
+    await introCheckoutEvent(checkout, "studio page form", "Claim offer form");
     window.location.href = checkout;
   }
 

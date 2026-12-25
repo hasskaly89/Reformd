@@ -130,6 +130,7 @@ export default function PricingPage({ params }: Props) {
                     cards={tiers.map((t) => termCard(t, studio))}
                     cta={cta}
                     studioName={studio.shortName}
+                    studio={studio.slug}
                     standardOnlyNote={`${standardOnly.join(" and ")} ${standardOnly.length === 1 ? "is" : "are"} on standard terms only.`}
                   />
                 ) : (
@@ -147,6 +148,8 @@ export default function PricingPage({ params }: Props) {
                       cta={cta}
                       studioName={studio.shortName}
                       options={[termCard(tier, studio).byTerm[STANDARD]!]}
+                      studio={studio.slug}
+                      group={group}
                     />
                   ))}
                 </div>

@@ -1,4 +1,5 @@
 import { NextResponse, type NextRequest } from "next/server";
+import { GA4_ID } from "@/lib/tracking";
 
 import { STUDIOS, type StudioSlug } from "@/lib/constants";
 
@@ -31,7 +32,7 @@ function destination(code: ShortLinkCode): string {
 type TrackResult = "off" | `sent-${number}` | "error";
 
 async function trackClick(code: ShortLinkCode, src: string): Promise<TrackResult> {
-  const id = process.env.NEXT_PUBLIC_GA4_ID;
+  const id = GA4_ID;
   const secret = process.env.GA4_API_SECRET;
   const params = { link: code, studio: SHORT_LINKS[code].studio, offer: SHORT_LINKS[code].offer, src };
   console.log("short_link_click", JSON.stringify(params));

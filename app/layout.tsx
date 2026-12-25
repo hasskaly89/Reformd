@@ -6,8 +6,7 @@ import { SiteFooter } from "@/components/layout/site-footer";
 import { SiteNav } from "@/components/layout/site-nav";
 import { IntroPopup } from "@/components/sections/intro-popup";
 import { FeedbackButton } from "@/components/layout/feedback-button";
-import { GoogleAnalytics } from "@/components/layout/google-analytics";
-import { MetaPixel } from "@/components/layout/meta-pixel";
+import { Analytics } from "@/components/layout/analytics";
 import { Motion } from "@/components/motion/motion";
 import { SITE_NAME, SITE_TAGLINE, SITE_URL } from "@/lib/constants";
 import { DEFAULT_OG_IMAGE } from "@/lib/meta";
@@ -90,8 +89,7 @@ export default function RootLayout({
         <div aria-hidden className="h-20 bg-brown lg:hidden" />
         <IntroPopup />
         <FeedbackButton />
-        <MetaPixel />
-        <GoogleAnalytics />
+        <Analytics />
         <Motion />
       </body>
     </html>

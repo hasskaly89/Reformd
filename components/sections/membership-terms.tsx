@@ -30,6 +30,8 @@ type Props = {
   studioName: string;
   /** Shown under the cards when a longer term hides some tiers */
   standardOnlyNote?: string;
+  /** Studio slug, for click tracking */
+  studio?: string;
 };
 
 /**
@@ -43,6 +45,7 @@ export function MembershipTerms({
   cta,
   studioName,
   standardOnlyNote,
+  studio,
 }: Props) {
   const [active, setActive] = useState(terms[0]?.key);
   const shown = cards.filter((c) => active && c.byTerm[active]);
@@ -98,6 +101,8 @@ export function MembershipTerms({
             cta={cta}
             studioName={studioName}
             options={[c.byTerm[active!]!]}
+            studio={studio}
+            group="membership"
           />
         ))}
       </div>

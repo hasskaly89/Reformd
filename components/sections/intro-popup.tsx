@@ -4,9 +4,8 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
 
-import { trackGa } from "@/components/layout/google-analytics";
-import { trackMeta } from "@/components/layout/meta-pixel";
 import { STUDIO_LIST, STUDIOS, type StudioSlug } from "@/lib/constants";
+import { track } from "@/lib/tracking";
 
 const STORAGE_KEY = "reformd-intro-popup";
 const SUPPRESS_DAYS = 7;
@@ -117,8 +116,7 @@ export function IntroPopup() {
       if (res.ok) {
         setStatus("done");
         store.suppress();
-        trackMeta("Lead", { content_name: "Website intro offer pop-up", content_category: form.get("studio") });
-        void trackGa("generate_lead", { form: "pop-up", studio: form.get("studio"), page_path: pathname });
+        void track("generate_lead", { form: "pop-up", studio: String(form.get("studio") ?? ""), offer: "Intro Offer" }, { event: "Lead" });
       } else if (data.fallback) {
         setStatus("fallback");
       } else {
@@ -139,6 +137,7 @@ export function IntroPopup() {
         role="dialog"
         aria-modal="true"
         aria-labelledby="intro-popup-title"
+        data-track-location="intro pop-up"
         onClick={(e) => e.stopPropagation()}
         className="relative max-h-[92vh] w-full overflow-y-auto rounded-t-2xl bg-cream px-6 pb-8 pt-7 shadow-2xl sm:max-w-md sm:rounded-2xl sm:px-8"
       >
