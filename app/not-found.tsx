@@ -22,7 +22,7 @@ export default function NotFound() {
                 <Link href={`/schedule/${s.slug}`} className="btn btn-sm btn-primary">
                   Class times
                 </Link>
-                <Link href={`/pricing/${s.slug}`} className="btn btn-sm btn-outline">
+                <Link href={`/pricing?studio=${s.slug}`} className="btn btn-sm btn-outline">
                   Pricing
                 </Link>
               </div>

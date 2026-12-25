@@ -5,8 +5,9 @@ import { NAV_LINKS, PHONE, PHONE_HREF, SOCIAL_LINKS, STUDIO_LIST } from "@/lib/c
 
 const FOOTER_LINKS = [
   ...NAV_LINKS.flatMap((l) => (l.href ? [{ label: l.label, href: l.href }] : [])),
-  { label: "Contact", href: "/contact" },
+  { label: "About", href: "/about" },
   { label: "Creche", href: "/creche" },
+  { label: "Contact", href: "/contact" },
   { label: "Member login", href: "/login" },
 ];
 

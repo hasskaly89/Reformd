@@ -6,8 +6,7 @@ import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 
 import { NAV_LINKS, PHONE, PHONE_HREF, SOCIAL_LINKS, STUDIO_LIST, type NavLink } from "@/lib/constants";
-
-const BOOK_ITEMS = STUDIO_LIST.map((s) => ({ label: s.shortName, href: `/schedule/${s.slug}` }));
+import { timetableHref, useRememberedStudio } from "@/lib/studio-pref";
 
 function NavAnchor({
   href,
@@ -91,6 +90,10 @@ export function SiteNav() {
   const pathname = usePathname();
   // On a studio page, the sticky bar points at that studio's timetable and its on-page offer form
   const studioSlug = STUDIO_LIST.find((s) => pathname?.startsWith(`/studios/${s.slug}`))?.slug;
+  // The visitor's studio (landed on or chosen): Book now and Timetable go straight to its timetable.
+  const remembered = useRememberedStudio();
+  const bookHref = timetableHref(studioSlug ?? remembered);
+  const resolve = (href: string) => (href === "/schedule" ? bookHref : href);
   const toggleRef = useRef<HTMLButtonElement>(null);
   const menuRef = useRef<HTMLDivElement>(null);
   const wasOpen = useRef(false);
@@ -160,7 +163,7 @@ export function SiteNav() {
               ) : (
                 <NavAnchor
                   key={link.label}
-                  href={link.href!}
+                  href={resolve(link.href!)}
                   external={link.external}
                   className="py-2 text-sm text-charcoal/80 transition-colors hover:text-brown"
                 >
@@ -171,12 +174,15 @@ export function SiteNav() {
           </div>
 
           <div className="hidden lg:block">
-            <Dropdown label="Book now" items={BOOK_ITEMS} align="right" trigger={PRIMARY_BTN} />
+            <Link href={bookHref} prefetch={false} className={PRIMARY_BTN}>
+              Book now
+            </Link>
           </div>
 
           <div className="flex items-center gap-2 lg:hidden">
           <Link
-            href="/schedule"
+            href={bookHref}
+            prefetch={false}
             className="btn btn-sm btn-primary px-4"
           >
             Book
@@ -209,49 +215,35 @@ export function SiteNav() {
           className="menu-in fixed inset-x-0 bottom-0 top-16 z-40 overflow-y-auto bg-cream lg:hidden"
         >
           <div className="container-tight flex min-h-full flex-col pb-8 pt-6">
-            {/* Studios: every action is per studio, so group by studio */}
-            <div className="grid gap-4">
+            <Link href={bookHref} prefetch={false} className="btn btn-primary w-full text-base">
+              {remembered || studioSlug
+                ? `Book a class at ${STUDIO_LIST.find((x) => x.slug === (studioSlug ?? remembered))?.shortName}`
+                : "Book a class"}
+            </Link>
+
+            {/* Studios: picked once here, then remembered */}
+            <div className="mt-4 grid grid-cols-2 gap-2">
               {STUDIO_LIST.map((s) => (
-                <section key={s.slug} className="rounded-2xl border border-brown/15 bg-white/60 p-5">
-                  <div className="flex items-baseline justify-between gap-3">
-                    <h2 className="text-2xl">{s.shortName}</h2>
-                    <span className="text-xs text-charcoal/70">{s.region.split(", ")[1]}</span>
-                  </div>
-                  <div className="mt-4 grid grid-cols-2 gap-2">
-                    <Link
-                      href={`/schedule/${s.slug}`}
-                      className="btn btn-primary col-span-2 text-base"
-                    >
-                      Book a class
-                    </Link>
-                    <Link
-                      href={`/pricing/${s.slug}`}
-                      className="btn btn-sm btn-outline px-4"
-                    >
-                      Pricing
-                    </Link>
-                    <Link
-                      href={`/studios/${s.slug}`}
-                      className="btn btn-sm btn-outline px-4"
-                    >
-                      Studio info
-                    </Link>
-                  </div>
-                </section>
+                <Link
+                  key={s.slug}
+                  href={`/studios/${s.slug}`}
+                  className="rounded-2xl border border-brown/15 bg-white/60 p-4"
+                >
+                  <span className="block font-display text-xl font-semibold uppercase text-brown">{s.shortName}</span>
+                  <span className="mt-1 block text-xs text-charcoal/70">{s.region.split(", ")[1]} · studio info</span>
+                </Link>
               ))}
             </div>
 
-            {/* Site pages */}
+            {/* Same pages as the desktop menu; About, creche, contact and login live in the footer */}
             <ul className="mt-6 border-t border-brown/15">
-              {[
-                { label: "Classes", href: "/classes" },
-                { label: "Private sessions", href: "/private-sessions" },
-                { label: "About", href: "/about" },
-                { label: "Creche", href: "/creche" },
-                { label: "Contact", href: "/contact" },
-              ].map((l) => (
-                <li key={l.href} className="border-b border-brown/15">
-                  <Link href={l.href} className="flex items-center justify-between py-4 font-display text-2xl font-semibold uppercase text-brown">
+              {NAV_LINKS.filter((l) => l.href).map((l) => (
+                <li key={l.label} className="border-b border-brown/15">
+                  <Link
+                    href={resolve(l.href!)}
+                    prefetch={l.href === "/schedule" ? false : undefined}
+                    className="flex items-center justify-between py-4 font-display text-2xl font-semibold uppercase text-brown"
+                  >
                     {l.label} <span aria-hidden className="font-sans text-xl text-brown/75">→</span>
                   </Link>
                 </li>
@@ -272,7 +264,6 @@ export function SiteNav() {
               </a>
               <div className="mt-5 flex items-center justify-between text-sm text-brown">
                 <a href={PHONE_HREF} className="py-3 tabular">{PHONE}</a>
-                <Link href="/login" className="py-3">Member login</Link>
                 <a href={SOCIAL_LINKS.instagram} target="_blank" rel="noopener noreferrer" className="py-3">Instagram</a>
               </div>
             </div>
@@ -291,7 +282,8 @@ export function SiteNav() {
         >
           <div className="mx-auto flex max-w-md gap-2">
             <Link
-              href={studioSlug ? `/schedule/${studioSlug}` : "/schedule"}
+              href={bookHref}
+              prefetch={false}
               tabIndex={showBar ? 0 : -1}
               className="btn btn-sm btn-outline flex-1 px-4"
             >

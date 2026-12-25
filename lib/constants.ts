@@ -391,16 +391,10 @@ export const NAV_LINKS: NavLink[] = [
     children: STUDIO_LIST.map((s) => ({ label: s.shortName, href: `/studios/${s.slug}` })),
   },
   { label: "Classes", href: "/classes" },
-  {
-    label: "Schedule",
-    children: STUDIO_LIST.map((s) => ({ label: s.shortName, href: `/schedule/${s.slug}` })),
-  },
-  {
-    label: "Pricing",
-    children: STUDIO_LIST.map((s) => ({ label: s.shortName, href: `/pricing/${s.slug}` })),
-  },
+  // "/schedule" is swapped for the visitor's own studio timetable once known (components/layout/site-nav.tsx)
+  { label: "Timetable", href: "/schedule" },
+  { label: "Pricing", href: "/pricing" },
   { label: "Private sessions", href: "/private-sessions" },
-  { label: "About", href: "/about" },
 ];
 
 /**

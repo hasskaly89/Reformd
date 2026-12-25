@@ -34,6 +34,20 @@ export function PricingCard({ name, detail, featured, cta, studioName, options, 
   const [i, setI] = useState(0);
   const o = options[i] ?? options[0];
   const muted = featured ? "text-cream/80" : "text-charcoal/75";
+  // "#choose-studio": no studio picked yet, so the button points at the studio switch instead of Mindbody.
+  const pending = o.href.startsWith("#");
+  const link = pending
+    ? { "aria-label": `${cta} ${name}: choose your studio first` }
+    : {
+        "aria-label": `${cta} ${name}${options.length > 1 ? `, ${o.label}` : ""} at ${studioName}, ${o.price}${o.unit ?? ""}`,
+        target: "_blank",
+        rel: "noopener noreferrer",
+        "data-plan": name,
+        "data-price": `${o.price}${o.unit ?? ""}`,
+        "data-term": o.label,
+        "data-group": group,
+        "data-studio": studio,
+      };
 
   return (
     <article
@@ -95,14 +109,7 @@ export function PricingCard({ name, detail, featured, cta, studioName, options, 
       <div className="flex-1" />
       <a
         href={o.href}
-        aria-label={`${cta} ${name}${options.length > 1 ? `, ${o.label}` : ""} at ${studioName}, ${o.price}${o.unit ?? ""}`}
-        target="_blank"
-        rel="noopener noreferrer"
-        data-plan={name}
-        data-price={`${o.price}${o.unit ?? ""}`}
-        data-term={o.label}
-        data-group={group}
-        data-studio={studio}
+        {...link}
         className={`btn btn-sm mt-6 w-full ${featured ? "btn-light" : "btn-primary"}`}
       >
         {cta}

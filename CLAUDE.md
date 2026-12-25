@@ -10,7 +10,7 @@ Judge every change by one question: does it help someone who typed a real query 
 |---|---|---|
 | "reformer pilates near me", "pilates Cecil Hills / Liverpool" | `/studios/cecil-hills` | Suburb, address, map, how to book, the $49 intro offer |
 | "pilates Kings Park / Blacktown" | `/studios/kings-park` | Same as above |
-| "reformer pilates price", "pilates intro offer" | `/pricing/[studio]` | Intro offer first, then weekly memberships, packs |
+| "reformer pilates price", "pilates intro offer" | `/pricing` (one page; studio switch only picks the checkout) and each studio page's price list | Intro offer first, then weekly memberships, packs |
 | "pilates class times", "book pilates" | `/schedule/[studio]` | Live timetable, with a direct Mindbody fallback |
 | "reformer pilates for beginners" | Home (First Visit), studio FAQs | Start with Balanced, 50-minute classes, grip socks, arrive 10 min early |
 | "women only pilates", "ladies only reformer" | `/classes#womens-only`, studio FAQs (both studios) | Balanced \| Women's Only, who it suits, class times link |

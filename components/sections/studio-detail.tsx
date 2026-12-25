@@ -65,11 +65,16 @@ export function StudioDetail({ studio }: { studio: Studio }) {
                 </>
               )}
               memberships from {lowest?.price}
-              {lowest?.unit} · casual {price("Casual")?.price}{" "}
-              <a href="#prices" className="whitespace-nowrap font-medium text-brown underline underline-offset-4">
-                See all prices ↓
-              </a>
+              {lowest?.unit} · casual {price("Casual")?.price}
             </p>
+            <div className="mt-4 flex flex-wrap gap-2">
+              <Link href={`/schedule/${studio.slug}`} className="btn btn-sm btn-primary">
+                Today&apos;s timetable
+              </Link>
+              <Link href={`/pricing?studio=${studio.slug}`} className="btn btn-sm btn-outline">
+                All prices
+              </Link>
+            </div>
             {rating && (
               <a href={rating.url} target="_blank" rel="noopener noreferrer" className="mt-6 inline-flex items-center gap-3">
                 <span className="font-display text-3xl font-semibold leading-none text-brown tabular">{rating.rating}</span>

@@ -81,7 +81,7 @@ export function StudioPrices({ studio }: { studio: Studio }) {
           {LONGER_TERMS_ONLINE[studio.slug] && longerFrom
             ? ` ${longer.map((t) => t.name).join(", ").replace(/, ([^,]*)$/, " and $1")} also come on 6- and 12-month terms, from ${longerFrom} a week.`
             : ""}{" "}
-          <Link href={`/pricing/${studio.slug}`} className="font-medium text-brown underline underline-offset-4">
+          <Link href={`/pricing?studio=${studio.slug}`} className="font-medium text-brown underline underline-offset-4">
             Full pricing and terms
           </Link>
         </p>
