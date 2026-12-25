@@ -27,36 +27,47 @@ function destination(code: ShortLinkCode): string {
   return STUDIOS[SHORT_LINKS[code].studio].mindbody.introOfferUrl;
 }
 
-async function trackClick(code: ShortLinkCode, src: string) {
+/** GA4 send result, exposed as the X-Track header so a deploy can be checked from outside (no secret is revealed). */
+type TrackResult = "off" | `sent-${number}` | "error";
+
+async function trackClick(code: ShortLinkCode, src: string): Promise<TrackResult> {
   const id = process.env.NEXT_PUBLIC_GA4_ID;
   const secret = process.env.GA4_API_SECRET;
   const params = { link: code, studio: SHORT_LINKS[code].studio, offer: SHORT_LINKS[code].offer, src };
   console.log("short_link_click", JSON.stringify(params));
-  if (!id || !secret) return;
+  if (!id || !secret) return "off";
   try {
-    await fetch(
+    const res = await fetch(
       `https://www.google-analytics.com/mp/collect?measurement_id=${encodeURIComponent(id)}&api_secret=${encodeURIComponent(secret)}`,
       {
         method: "POST",
         body: JSON.stringify({
           // No visitor cookie on a bare redirect, so each click is its own anonymous client.
           client_id: `${Date.now()}.${Math.floor(Math.random() * 1e9)}`,
-          events: [{ name: "short_link_click", params }],
+          // session_id + engagement_time_msec let GA4 show the event in Realtime, not only next-day reports.
+          events: [
+            {
+              name: "short_link_click",
+              params: { ...params, session_id: String(Math.floor(Date.now() / 1000)), engagement_time_msec: 1 },
+            },
+          ],
         }),
-        signal: AbortSignal.timeout(800),
+        signal: AbortSignal.timeout(1500),
       },
     );
+    return `sent-${res.status}`;
   } catch (err) {
     console.error("short_link_click GA4 send failed", err);
+    return "error";
   }
 }
 
 export async function shortLinkRedirect(code: ShortLinkCode, req: NextRequest) {
   const raw = req.nextUrl.searchParams.get("src") ?? "sms";
   const src = raw.toLowerCase().replace(/[^a-z0-9_-]/g, "").slice(0, 30) || "sms";
-  await trackClick(code, src);
+  const track = await trackClick(code, src);
   return NextResponse.redirect(destination(code), {
     status: 302,
-    headers: { "Cache-Control": "no-store", "X-Robots-Tag": "noindex" },
+    headers: { "Cache-Control": "no-store", "X-Robots-Tag": "noindex", "X-Track": track },
   });
 }
