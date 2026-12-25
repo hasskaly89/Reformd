@@ -16,6 +16,21 @@ html {
   scroll-behavior: smooth;
 }
 
+/* Keyboard focus: a clear 2px brown ring (preview, owner-approved item 6).
+   In the base layer so a component's own focus style (form fields) still wins. */
+@layer base {
+  :focus-visible {
+    outline: 2px solid var(--color-brown);
+    outline-offset: 2px;
+  }
+  /* On the dark brown sections and footer, a cream ring instead. */
+  footer :focus-visible,
+  .bg-brown :focus-visible,
+  .bg-charcoal :focus-visible {
+    outline-color: var(--color-cream);
+  }
+}
+
 body {
   color: var(--color-charcoal);
   background: var(--color-cream);

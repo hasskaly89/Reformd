@@ -70,7 +70,7 @@ export function StudioDetail({ studio }: { studio: Studio }) {
               <a href={rating.url} target="_blank" rel="noopener noreferrer" className="mt-6 inline-flex items-center gap-3">
                 <span className="font-display text-3xl font-semibold leading-none text-brown tabular">{rating.rating}</span>
                 <span className="text-sm leading-snug text-charcoal/80">
-                  <span aria-hidden className="text-[#E8A33D]">★★★★★</span>
+                  <span aria-hidden className="text-[#9A5B00]">★★★★★</span>
                   <span className="sr-only">{rating.rating} out of 5 stars</span>
                   <br />
                   {rating.count} ratings on ClassPass
