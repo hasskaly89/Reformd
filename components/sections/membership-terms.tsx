@@ -59,6 +59,7 @@ export function MembershipTerms({
       <div
         role="radiogroup"
         aria-label="Membership term"
+        data-no-reveal
         className="mt-6 grid max-w-xl grid-cols-3 gap-1 rounded-full border border-brown/20 bg-cement-50 p-1"
       >
         {terms.map((t) => {
@@ -87,7 +88,7 @@ export function MembershipTerms({
         })}
       </div>
 
-      <div className={`mt-6 grid gap-4 sm:grid-cols-2 ${cols}`}>
+      <div data-no-reveal className={`mt-6 grid gap-4 sm:grid-cols-2 ${cols}`}>
         {shown.map((c) => (
           <PricingCard
             key={`${c.name}-${active}`}

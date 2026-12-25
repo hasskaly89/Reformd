@@ -4,7 +4,11 @@ import { usePathname } from "next/navigation";
 import { useEffect } from "react";
 
 const QUERY = "(min-width: 1024px) and (prefers-reduced-motion: no-preference)";
-/** Never animate third-party embeds, forms or maps: they size themselves and must stay put. */
+/**
+ * Never animate third-party embeds, forms or maps (they size themselves and must stay put),
+ * or anything inside [data-no-reveal]: interactive parts whose className React rewrites
+ * on every click would lose the reveal's is-in class and vanish.
+ */
 const SKIP = "iframe, form, .mindbody-widget, [data-repu-inline], [data-no-reveal]";
 const MAX_STAGGER = 6;
 
@@ -23,7 +27,7 @@ export function Motion() {
 
     const targets: HTMLElement[] = [];
     const tag = (el: Element, i = 0) => {
-      if (!(el instanceof HTMLElement) || el.matches(SKIP) || el.querySelector(SKIP)) return;
+      if (!(el instanceof HTMLElement) || el.closest(SKIP) || el.querySelector(SKIP)) return;
       el.setAttribute("data-reveal", "");
       if (i) el.style.setProperty("--reveal-i", String(Math.min(i, MAX_STAGGER)));
       targets.push(el);

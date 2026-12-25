@@ -59,35 +59,24 @@ function termCard(tier: PricingTier, studio: Studio): MembershipTermCard {
   };
   if (longerTermsOn(studio)) {
     for (const t of tier.longerTerms ?? []) {
-      const perWeek = dollars(tier.price) - dollars(t.price);
-      const pct = Math.round((perWeek / dollars(tier.price)) * 100);
       byTerm[t.label] = {
         label: t.label,
         price: t.price,
         unit: tier.unit,
-        note: `${t.label.replace(/s$/, "").replace(" ", "-")} minimum (${t.weeks} weeks). Save $${(perWeek * t.weeks).toLocaleString("en-AU")} over the term vs ${tier.price}${tier.unit ?? ""}.`,
+        note: `${t.label.replace(/s$/, "").replace(" ", "-")} minimum (${t.weeks} weeks).`,
         href: mindbodyContractUrl(studio.mindbody.studioId, t.contractIds[studio.slug]),
-        save: pct > 0 ? `Save ${pct}%` : undefined,
       };
     }
   }
   return { name: tier.name, detail: tier.detail, featured: tier.featured, byTerm };
 }
 
-/** The term switch: standard first, then each longer term on offer with its best saving. */
+/** The term switch: standard first, then each longer term on offer. */
 function membershipTerms(tiers: PricingTier[], studio: Studio): MembershipTerm[] {
-  const terms: MembershipTerm[] = [{ key: STANDARD, label: "12 weeks", hint: "Standard" }];
+  const terms: MembershipTerm[] = [{ key: STANDARD, label: "12 weeks" }];
   if (!longerTermsOn(studio)) return terms;
   const labels = Array.from(new Set(tiers.flatMap((t) => (t.longerTerms ?? []).map((l) => l.label))));
-  for (const label of labels) {
-    const best = Math.max(
-      ...tiers.flatMap((t) =>
-        (t.longerTerms ?? []).filter((l) => l.label === label).map((l) => Math.round((1 - dollars(l.price) / dollars(t.price)) * 100)),
-      ),
-    );
-    terms.push({ key: label, label, hint: best > 0 ? `Save up to ${best}%` : undefined });
-  }
-  return terms;
+  return [...terms, ...labels.map((label) => ({ key: label, label }))];
 }
 
 export default function PricingPage({ params }: Props) {
