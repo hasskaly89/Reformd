@@ -3,7 +3,6 @@ import Link from "next/link";
 import { FirstVisit } from "@/components/sections/first-visit";
 import { InstagramFeed } from "@/components/sections/instagram-feed";
 import { StudioOfferForm } from "@/components/sections/studio-offer-form";
-import { StudioPrices } from "@/components/sections/studio-prices";
 import { Testimonials } from "@/components/sections/testimonials";
 import { ImageSlot } from "@/components/ui/image-slot";
 import { SectionHeading } from "@/components/ui/section-heading";
@@ -21,10 +20,17 @@ export function StudioDetail({ studio }: { studio: Studio }) {
   ].filter(Boolean) as string[];
   const directionsUrl = studio.mapsEmbed.replace("&output=embed", "");
   const price = (name: string) => PRICING_TIERS.find((t) => t.name === name);
-  const intro = PRICING_TIERS.find((t) => t.group === "intro");
   const lowest = PRICING_TIERS.filter((t) => t.group === "membership").sort(
     (a, b) => Number(a.price.replace(/[^0-9.]/g, "")) - Number(b.price.replace(/[^0-9.]/g, "")),
   )[0];
+  const priceLine = (
+    <>
+      Memberships from {lowest?.price}/wk · casual {price("Casual")?.price} ·{" "}
+      <Link href={`/pricing?studio=${studio.slug}`} className="font-medium text-brown underline underline-offset-4">
+        See prices
+      </Link>
+    </>
+  );
 
   return (
     <>
@@ -57,24 +63,9 @@ export function StudioDetail({ studio }: { studio: Studio }) {
               </p>
             </div>
             <p className="mt-4 max-w-md text-lg text-charcoal/75">{studio.blurb}</p>
-            {/* Price on the first screen: "how much" is the next question after "where" */}
-            <p className="mt-4 max-w-md text-base text-charcoal/85">
-              {intro && (
-                <>
-                  <strong className="font-semibold text-brown">{intro.price} intro: {intro.detail.split(",")[0]}</strong> ·{" "}
-                </>
-              )}
-              memberships from {lowest?.price}
-              {lowest?.unit} · casual {price("Casual")?.price}
-            </p>
-            <div className="mt-4 flex flex-wrap gap-2">
-              <Link href={`/schedule/${studio.slug}`} className="btn btn-sm btn-primary">
-                Today&apos;s timetable
-              </Link>
-              <Link href={`/pricing?studio=${studio.slug}`} className="btn btn-sm btn-outline">
-                All prices
-              </Link>
-            </div>
+            {/* Price line: desktop only here (the form sits in the right column, so it doesn't move).
+                On mobile it goes under the form instead, so the $49 form stays where it was. */}
+            <p className="mt-4 hidden max-w-md text-base text-charcoal/85 lg:block">{priceLine}</p>
             {rating && (
               <a href={rating.url} target="_blank" rel="noopener noreferrer" className="mt-6 inline-flex items-center gap-3">
                 <span className="font-display text-3xl font-semibold leading-none text-brown tabular">{rating.rating}</span>
@@ -94,6 +85,10 @@ export function StudioDetail({ studio }: { studio: Studio }) {
 
           <div className="lg:col-start-1 lg:row-start-2">
             <ul className="grid gap-2.5 text-base text-charcoal/85">
+              <li className="flex gap-3 lg:hidden">
+                <span aria-hidden className="mt-0.5 text-brown">✓</span>
+                <span>{priceLine}</span>
+              </li>
               {facts.map((f) => (
                 <li key={f} className="flex gap-3">
                   <span aria-hidden className="mt-0.5 text-brown">✓</span>
@@ -112,8 +107,6 @@ export function StudioDetail({ studio }: { studio: Studio }) {
           </div>
         </div>
       </section>
-
-      <StudioPrices studio={studio} />
 
       {/* Visit: map + address/hours/facilities, straight after the hero so "near me" is answered early */}
       <section className="container-tight section grid gap-10 lg:grid-cols-2 lg:gap-12">
