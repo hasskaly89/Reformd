@@ -259,17 +259,14 @@ export type TermOption = {
 
 /**
  * Switch for the 6- and 12-month membership terms on /pricing. Mindbody has
- * them (owner's table, 19 Dec) but they're not set to Sell Online yet, so a
- * Join link would fail. Once Sell Online is on in Mindbody for that studio,
- * set it to true here and the term toggle appears on its pricing page.
+ * them (owner's table, 19 Dec); owner confirmed Sell Online is on at both
+ * studios (25 Dec), so the term switch is live. Set a studio to false to hide it.
+ * Preview deployments always show them, so the layout can be reviewed.
  */
 export const LONGER_TERMS_ONLINE: Record<StudioSlug, boolean> = {
-  "cecil-hills": false,
-  "kings-park": false,
+  "cecil-hills": true,
+  "kings-park": true,
 };
-
-export const longerTermsShown = (tier: PricingTier, studio: StudioSlug) =>
-  LONGER_TERMS_ONLINE[studio] ? (tier.longerTerms ?? []) : [];
 
 export const PRICING_TIERS: PricingTier[] = [
   { group: "intro", name: "Intro Offer", detail: "4 classes, any format", price: "$49", note: "New clients only. 14 days from first use", featured: true },

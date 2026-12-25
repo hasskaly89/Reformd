@@ -3,13 +3,14 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 
 import { PageHero } from "@/components/sections/page-hero";
-import { PricingCard, type PricingCardOption } from "@/components/sections/pricing-card";
+import { MembershipTerms, type MembershipTerm, type MembershipTermCard } from "@/components/sections/membership-terms";
+import { PricingCard } from "@/components/sections/pricing-card";
 import {
   CRECHE,
+  LONGER_TERMS_ONLINE,
   PRICING_TIERS,
   STUDIOS,
   buyUrl,
-  longerTermsShown,
   mindbodyContractUrl,
   type PricingGroup,
   type PricingTier,
@@ -17,6 +18,7 @@ import {
   type StudioSlug,
 } from "@/lib/constants";
 import { withOg } from "@/lib/meta";
+import { IS_PREVIEW } from "@/lib/site-env";
 
 type Props = { params: { studio: string } };
 
@@ -45,25 +47,47 @@ const GROUPS: { group: PricingGroup; title: string; lede: string; cta: string }[
 
 const dollars = (p: string) => Number(p.replace(/[^0-9.]/g, ""));
 
-/** The tile's price options: the standard term first, then any 6- and 12-month terms switched on for this studio. */
-function cardOptions(tier: PricingTier, studio: Studio): PricingCardOption[] {
-  const base: PricingCardOption = { label: "12 weeks", price: tier.price, unit: tier.unit, note: tier.note, href: buyUrl(tier, studio) };
-  const longer = longerTermsShown(tier, studio.slug);
-  if (!longer.length) return [base];
-  return [
-    base,
-    ...longer.map((t) => {
-      const pct = Math.round((1 - dollars(t.price) / dollars(tier.price)) * 100);
-      return {
+const STANDARD = "standard";
+
+/** 6- and 12-month terms: live once Mindbody sells them online at this studio; always shown on previews for review. */
+const longerTermsOn = (studio: Studio) => LONGER_TERMS_ONLINE[studio.slug] || IS_PREVIEW;
+
+/** A tile's price option per term: the standard minimum, then any 6- and 12-month terms. */
+function termCard(tier: PricingTier, studio: Studio): MembershipTermCard {
+  const byTerm: MembershipTermCard["byTerm"] = {
+    [STANDARD]: { label: "Standard", price: tier.price, unit: tier.unit, note: tier.note, href: buyUrl(tier, studio) },
+  };
+  if (longerTermsOn(studio)) {
+    for (const t of tier.longerTerms ?? []) {
+      const perWeek = dollars(tier.price) - dollars(t.price);
+      const pct = Math.round((perWeek / dollars(tier.price)) * 100);
+      byTerm[t.label] = {
         label: t.label,
         price: t.price,
         unit: tier.unit,
-        note: `${t.label.replace(/s$/, "").replace(" ", "-")} minimum (${t.weeks} weeks)`,
+        note: `${t.label.replace(/s$/, "").replace(" ", "-")} minimum (${t.weeks} weeks). Save $${(perWeek * t.weeks).toLocaleString("en-AU")} over the term vs ${tier.price}${tier.unit ?? ""}.`,
         href: mindbodyContractUrl(studio.mindbody.studioId, t.contractIds[studio.slug]),
         save: pct > 0 ? `Save ${pct}%` : undefined,
       };
-    }),
-  ];
+    }
+  }
+  return { name: tier.name, detail: tier.detail, featured: tier.featured, byTerm };
+}
+
+/** The term switch: standard first, then each longer term on offer with its best saving. */
+function membershipTerms(tiers: PricingTier[], studio: Studio): MembershipTerm[] {
+  const terms: MembershipTerm[] = [{ key: STANDARD, label: "12 weeks", hint: "Standard" }];
+  if (!longerTermsOn(studio)) return terms;
+  const labels = Array.from(new Set(tiers.flatMap((t) => (t.longerTerms ?? []).map((l) => l.label))));
+  for (const label of labels) {
+    const best = Math.max(
+      ...tiers.flatMap((t) =>
+        (t.longerTerms ?? []).filter((l) => l.label === label).map((l) => Math.round((1 - dollars(l.price) / dollars(t.price)) * 100)),
+      ),
+    );
+    terms.push({ key: label, label, hint: best > 0 ? `Save up to ${best}%` : undefined });
+  }
+  return terms;
 }
 
 export default function PricingPage({ params }: Props) {
@@ -105,10 +129,21 @@ export default function PricingPage({ params }: Props) {
 
           {GROUPS.map(({ group, title, lede, cta }, gi) => {
             const tiers = PRICING_TIERS.filter((t) => t.group === group);
+            const terms = group === "membership" ? membershipTerms(tiers, studio) : [];
+            const standardOnly = tiers.filter((t) => !t.longerTerms?.length).map((t) => t.name);
             return (
               <div key={group} className={gi === 0 ? "mt-8 md:mt-14" : "mt-14"}>
                 <h2 className="text-3xl md:text-4xl">{title}</h2>
                 <p className="mt-2 text-charcoal/75">{lede}</p>
+                {terms.length > 1 ? (
+                  <MembershipTerms
+                    terms={terms}
+                    cards={tiers.map((t) => termCard(t, studio))}
+                    cta={cta}
+                    studioName={studio.shortName}
+                    standardOnlyNote={`${standardOnly.join(" and ")} ${standardOnly.length === 1 ? "is" : "are"} on standard terms only.`}
+                  />
+                ) : (
                 <div
                   className={`mt-6 grid gap-4 sm:grid-cols-2 ${
                     tiers.length >= 4 ? "lg:grid-cols-4" : tiers.length === 3 ? "lg:grid-cols-3" : ""
@@ -122,10 +157,11 @@ export default function PricingPage({ params }: Props) {
                       featured={tier.featured}
                       cta={cta}
                       studioName={studio.shortName}
-                      options={cardOptions(tier, studio)}
+                      options={[termCard(tier, studio).byTerm[STANDARD]!]}
                     />
                   ))}
                 </div>
+                )}
               </div>
             );
           })}
