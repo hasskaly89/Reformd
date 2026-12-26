@@ -77,6 +77,13 @@ button.rounded-full {
   .btn {
     @apply inline-flex h-12 shrink-0 items-center justify-center gap-2 whitespace-nowrap rounded-full px-6 text-sm font-medium leading-none transition-colors disabled:opacity-60;
   }
+  /* Safari and every iPhone browser (all WebKit) ignore the font's ascent-override, so Founders Grotesk
+     sits ~0.185em high in a fixed-height button. Nudge it down there only; Chrome/Firefox already centre it. */
+  @supports (font: -apple-system-body) {
+    .btn {
+      padding-top: 0.37em;
+    }
+  }
   .btn-sm {
     @apply h-11 px-5;
   }
