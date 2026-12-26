@@ -34,8 +34,10 @@ const REDIRECTS = {
   "/home": "/",
   "/book": "/schedule",
   "/coming-soon": "/",
-  "/cecil-hills": "/schedule/cecil-hills",
-  "/kings-park": "/schedule/kings-park",
+  "/cecil-hills": "/studios/cecil-hills",
+  "/kings-park": "/studios/kings-park",
+  "/cecilhills": "/studios/cecil-hills",
+  "/kingspark": "/studios/kings-park",
   "/pricing-cecil-hills": "/pricing/cecil-hills",
   "/pricing-kings-park": "/pricing/kings-park",
 };
