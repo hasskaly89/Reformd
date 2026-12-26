@@ -115,3 +115,12 @@ Go/no-go: test lead per studio lands on the Recovr Leads board. **Both passed:**
 - [ ] Bing Webmaster Tools: import the site from Search Console (one click), submit `/sitemap.xml`. Bing's index also feeds ChatGPT search and Copilot answers.
 - [ ] Check `/llms.txt` loads on the live domain (it's generated from `lib/constants.ts`, so it updates itself when prices or times change).
 - [ ] Re-run the schema check after any image or page change: every JSON-LD block should parse and every image it references should load (Schema Markup Validator: validator.schema.org).
+
+## 6. Parked: come back after the current fixes (26 Dec)
+Home page hero redesign. Preview-only pages, 404 in production, noindex, $49 pop-up off. Nothing decided; do not ship until the owner picks.
+- `/preview/home/current`, `/preview/home/full-photo`, `/preview/home/slider` (add `?bar=1` for a still "New here? 4 classes for $49" offer bar).
+- Full-screen photo options: `?img=kneeling` (recommended), `dumbbells`, `strap`, `coaching`.
+- Recommendation so far: full-screen photo with the kneeling class shot; no slider; no video until there's real footage. Book one wide, sharp hero shot (2880x1600 or larger) at the next shoot.
+- Seasonal offer bar/menu slot: needs the offer name, price, studios, dates and Mindbody link from the owner.
+- Code: `components/preview/hero-variants.tsx`, `components/preview/hero-photos.ts`, `app/preview/home/[variant]/page.tsx`. Delete these once a layout is chosen and built into `components/sections/hero.tsx`.
+- Also parked from the ReformX nav review: still offer bar, desktop "$49" header link, phone menu order (audit C9).
