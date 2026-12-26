@@ -26,11 +26,7 @@ const SECTIONS = [
   },
   {
     h: "Analytics and cookies",
-    b: `We use Google Analytics to see how people use this website, such as which pages they visit and which buttons they tap, so we can improve it. It uses cookies and doesn't identify you by name.${
-      process.env.NEXT_PUBLIC_META_PIXEL_ID
-        ? " We also use the Meta Pixel to measure our Facebook and Instagram ads and show them to people who have visited the site."
-        : ""
-    } You can block cookies in your browser settings, or opt out of Google Analytics with Google's opt-out browser add-on.`,
+    b: `We use Google Analytics to see how people use this website, such as which pages they visit and which buttons they tap, so we can improve it. It uses cookies and doesn't identify you by name. We also use the Meta Pixel to measure our Facebook and Instagram ads and show them to people who have visited the site. You can block cookies in your browser settings, or opt out of Google Analytics with Google's opt-out browser add-on.`,
   },
   {
     h: "Sharing",

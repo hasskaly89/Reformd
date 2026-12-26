@@ -80,7 +80,7 @@ export default function SchedulePage({ params }: Props) {
               Open in Mindbody ↗
             </a>
             <Link
-              href={`/pricing/${studio.slug}`}
+              href={`/pricing?studio=${studio.slug}`}
               className="btn btn-sm btn-outline"
             >
               See pricing

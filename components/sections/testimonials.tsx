@@ -22,7 +22,7 @@ const REVIEWS = [
 
 function Stars({ className = "", label = "5 out of 5 stars" }: { className?: string; label?: string }) {
   return (
-    <span role="img" aria-label={label} className={`flex gap-0.5 text-[#E8A33D] ${className}`}>
+    <span role="img" aria-label={label} className={`flex gap-0.5 text-[#9A5B00] ${className}`}>
       {Array.from({ length: 5 }).map((_, i) => (
         <svg key={i} aria-hidden viewBox="0 0 20 20" className="h-4 w-4 fill-current">
           <path d="M10 1.5l2.6 5.4 5.9.8-4.3 4.1 1 5.8L10 14.8 4.8 17.6l1-5.8L1.5 7.7l5.9-.8z" />

@@ -12,7 +12,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     "/contact",
     "/creche",
     "/private-sessions",
-    ...STUDIO_LIST.flatMap((s) => [`/studios/${s.slug}`, `/schedule/${s.slug}`, `/pricing/${s.slug}`]),
+    ...STUDIO_LIST.flatMap((s) => [`/studios/${s.slug}`, `/schedule/${s.slug}`]),
   ];
   return paths.map((p) => ({ url: `${SITE_URL}${p}` }));
 }

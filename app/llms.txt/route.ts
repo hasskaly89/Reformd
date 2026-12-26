@@ -53,7 +53,7 @@ function body() {
       `- Nearby: ${s.nearby.join(", ")}`,
       ...(rating ? [`- ClassPass rating: ${rating.rating} from ${rating.count} ratings`] : []),
       `- [Studio page](${url(`/studios/${s.slug}`)}): map, hours, facilities, FAQs`,
-      `- [Live timetable](${url(`/schedule/${s.slug}`)}) · [Pricing](${url(`/pricing/${s.slug}`)})`,
+      `- [Live timetable](${url(`/schedule/${s.slug}`)}) · [Pricing](${url(`/pricing?studio=${s.slug}`)})`,
     ].join("\n");
   }).join("\n\n");
 

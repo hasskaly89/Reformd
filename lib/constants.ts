@@ -217,6 +217,23 @@ export const WOMENS_ONLY = {
 };
 
 /** Creche runs at both studios alongside the 8:30 and 9:30 classes */
+/**
+ * Boxing Day offer: terms from the owner, 26 Dec 2026, verbatim.
+ * Not live: `live` stays false until the owner confirms start/end dates, studios and which memberships count.
+ * On previews it shows only with ?promo=boxing-day on /pricing.
+ */
+export const BOXING_DAY_OFFER = {
+  live: false,
+  name: "Boxing Day Offer",
+  freeWeeks: 4,
+  headline: "1 free week a month for your first 4 months",
+  terms:
+    "New memberships only. Includes 1 free week per month for the first 4 months (Week 1 is $0 at checkout; Weeks 5, 9, and 13 will be adjusted to $0 on your autopay schedule by our team). Standard weekly billing applies for all other weeks and upon renewal.",
+  /** Owner to confirm */
+  dates: null as null | { start: string; end: string },
+  groups: ["membership"] as PricingGroup[],
+};
+
 export const CRECHE = {
   days: "Monday to Friday",
   times: ["8:30am", "9:30am"],
@@ -391,16 +408,10 @@ export const NAV_LINKS: NavLink[] = [
     children: STUDIO_LIST.map((s) => ({ label: s.shortName, href: `/studios/${s.slug}` })),
   },
   { label: "Classes", href: "/classes" },
-  {
-    label: "Schedule",
-    children: STUDIO_LIST.map((s) => ({ label: s.shortName, href: `/schedule/${s.slug}` })),
-  },
-  {
-    label: "Pricing",
-    children: STUDIO_LIST.map((s) => ({ label: s.shortName, href: `/pricing/${s.slug}` })),
-  },
+  // "/schedule" is swapped for the visitor's own studio timetable once known (components/layout/site-nav.tsx)
+  { label: "Timetable", href: "/schedule" },
+  { label: "Pricing", href: "/pricing" },
   { label: "Private sessions", href: "/private-sessions" },
-  { label: "About", href: "/about" },
 ];
 
 /**

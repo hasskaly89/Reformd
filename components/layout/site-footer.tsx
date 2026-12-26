@@ -5,14 +5,15 @@ import { NAV_LINKS, PHONE, PHONE_HREF, SOCIAL_LINKS, STUDIO_LIST } from "@/lib/c
 
 const FOOTER_LINKS = [
   ...NAV_LINKS.flatMap((l) => (l.href ? [{ label: l.label, href: l.href }] : [])),
-  { label: "Contact", href: "/contact" },
+  { label: "About", href: "/about" },
   { label: "Creche", href: "/creche" },
+  { label: "Contact", href: "/contact" },
   { label: "Member login", href: "/login" },
 ];
 
 export function SiteFooter() {
   return (
-    <footer className="bg-brown text-sm text-cream/70">
+    <footer data-track-location="footer" className="bg-brown text-sm text-cream/70">
       <div className="container-tight grid gap-8 py-10 md:grid-cols-[1fr_auto_auto] md:items-start md:gap-14">
         <div>
           <Link href="/" aria-label="Reformd Pilates home" className="-my-3 inline-block py-3">
