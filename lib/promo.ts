@@ -10,6 +10,8 @@ import { IS_PREVIEW } from "@/lib/site-env";
  * the pricing pages revalidate every minute and the banner checks the clock.
  *
  * Prices: owner confirmed 26 Dec they match the normal 6/12-month prices.
+ * Codes: read from each studio's Mindbody contract list 26 Dec (owner's Chrome); every
+ * prodid opened the right contract at $43/$39, $65/$60, $79/$74. Codes differ by studio.
  * Prices and Mindbody codes MUST come from the owner / Mindbody. Until a term
  * has both, production hides that 6/12-month option (so nobody lands on
  * Mindbody's "pick a contract" list) and previews show "TBC" placeholders.
@@ -36,16 +38,16 @@ export const BOXING_DAY = {
   /** Keyed by membership name, then term label ("6 months" / "12 months"). */
   terms: {
     Essentials: {
-      "6 months": { price: "$43", contractIds: { "cecil-hills": null, "kings-park": null } },
-      "12 months": { price: "$39", contractIds: { "cecil-hills": null, "kings-park": null } },
+      "6 months": { price: "$43", contractIds: { "cecil-hills": 147, "kings-park": 149 } },
+      "12 months": { price: "$39", contractIds: { "cecil-hills": 148, "kings-park": 150 } },
     },
     Accelerate: {
-      "6 months": { price: "$65", contractIds: { "cecil-hills": null, "kings-park": null } },
-      "12 months": { price: "$60", contractIds: { "cecil-hills": null, "kings-park": null } },
+      "6 months": { price: "$65", contractIds: { "cecil-hills": 149, "kings-park": 151 } },
+      "12 months": { price: "$60", contractIds: { "cecil-hills": 150, "kings-park": 152 } },
     },
     Infinite: {
-      "6 months": { price: "$79", contractIds: { "cecil-hills": null, "kings-park": null } },
-      "12 months": { price: "$74", contractIds: { "cecil-hills": null, "kings-park": null } },
+      "6 months": { price: "$79", contractIds: { "cecil-hills": 151, "kings-park": 153 } },
+      "12 months": { price: "$74", contractIds: { "cecil-hills": 152, "kings-park": 154 } },
     },
   } as Record<string, Record<string, PromoTerm>>,
 };
