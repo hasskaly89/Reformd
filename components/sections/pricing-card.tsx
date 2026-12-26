@@ -11,6 +11,8 @@ export type PricingCardOption = {
   href: string;
   /** e.g. "Save 13%" against the shortest term */
   save?: string;
+  /** A limited-time label shown above the price, e.g. "Boxing Day offer" */
+  badge?: string;
 };
 
 type Props = {
@@ -40,6 +42,15 @@ export function PricingCard({ name, detail, featured, cta, studioName, options }
     >
       <h3 className={`text-lg ${featured ? "!text-cream" : ""}`}>{name}</h3>
       <p className={`mt-1 text-sm ${muted}`}>{detail}</p>
+      {o.badge && (
+        <p
+          className={`mt-4 inline-flex w-fit items-center rounded-full px-3 py-1 text-xs font-semibold ${
+            featured ? "bg-cream text-brown" : "bg-brown text-cream"
+          }`}
+        >
+          {o.badge}
+        </p>
+      )}
 
       <p className="mt-4 flex flex-wrap items-baseline gap-x-2 gap-y-1">
         <span className="tabular text-4xl font-semibold">{o.price}</span>

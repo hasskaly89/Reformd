@@ -5,6 +5,7 @@ import localFont from "next/font/local";
 import { SiteFooter } from "@/components/layout/site-footer";
 import { SiteNav } from "@/components/layout/site-nav";
 import { IntroPopup } from "@/components/sections/intro-popup";
+import { PromoBanner } from "@/components/layout/promo-banner";
 import { FeedbackButton } from "@/components/layout/feedback-button";
 import { GoogleAnalytics } from "@/components/layout/google-analytics";
 import { MetaPixel } from "@/components/layout/meta-pixel";
@@ -84,6 +85,7 @@ export default function RootLayout({
         <link rel="stylesheet" href={`https://use.typekit.net/${TYPEKIT_ID}.css`} />
       </head>
       <body className="flex min-h-screen flex-col antialiased">
+        <PromoBanner />
         <SiteNav />
         <main className="flex-1">{children}</main>
         <SiteFooter />
