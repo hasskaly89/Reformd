@@ -11,6 +11,11 @@ export type PricingCardOption = {
   href: string;
   /** e.g. "Save 13%" against the shortest term */
   save?: string;
+  /** A limited-time label shown above the price, e.g. "Boxing Day offer" */
+  badge?: string;
+  /** A short offer line shown in a box under the price, e.g. "4 weeks free" */
+  highlight?: string;
+  highlightDetail?: string;
 };
 
 type Props = {
@@ -40,6 +45,15 @@ export function PricingCard({ name, detail, featured, cta, studioName, options }
     >
       <h3 className={`text-lg ${featured ? "!text-cream" : ""}`}>{name}</h3>
       <p className={`mt-1 text-sm ${muted}`}>{detail}</p>
+      {o.badge && (
+        <p
+          className={`mt-4 inline-flex w-fit items-center rounded-full px-3 py-1 text-xs font-semibold ${
+            featured ? "bg-cream text-brown" : "bg-brown text-cream"
+          }`}
+        >
+          {o.badge}
+        </p>
+      )}
 
       <p className="mt-4 flex flex-wrap items-baseline gap-x-2 gap-y-1">
         <span className="tabular text-4xl font-semibold">{o.price}</span>
@@ -54,6 +68,16 @@ export function PricingCard({ name, detail, featured, cta, studioName, options }
           </span>
         )}
       </p>
+      {o.highlight && (
+        <p
+          className={`mt-3 rounded-sm border px-3 py-2 text-sm ${
+            featured ? "border-cream/40 bg-cream/10 text-cream" : "border-brown/25 bg-cream text-brown"
+          }`}
+        >
+          <strong className="block text-base font-semibold">{o.highlight}</strong>
+          {o.highlightDetail}
+        </p>
+      )}
       {o.note && <p className={`mt-2 text-xs ${featured ? "text-cream/75" : "text-brown/75"}`}>{o.note}</p>}
       {options.length > 1 && (
         <div

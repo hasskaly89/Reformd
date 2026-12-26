@@ -18,7 +18,11 @@ import {
   type StudioSlug,
 } from "@/lib/constants";
 import { withOg } from "@/lib/meta";
+import { BOXING_DAY, boxingDayLive, boxingDayShowable, boxingDayTerm } from "@/lib/promo";
 import { IS_PREVIEW } from "@/lib/site-env";
+
+/** Rebuilt at most every minute, so the Boxing Day tiles switch back on time (29 Dec, 12:01am). */
+export const revalidate = 60;
 
 type Props = { params: { studio: string } };
 
@@ -57,7 +61,24 @@ function termCard(tier: PricingTier, studio: Studio): MembershipTermCard {
   const byTerm: MembershipTermCard["byTerm"] = {
     [STANDARD]: { label: "Standard", price: tier.price, unit: tier.unit, note: tier.note, href: buyUrl(tier, studio) },
   };
-  if (longerTermsOn(studio)) {
+  if (boxingDayLive()) {
+    // Boxing Day: the 6/12-month tiles sell the offer contracts. Unconfirmed terms are hidden
+    // on production (the normal ones are switched off in Mindbody) and shown as TBC on previews.
+    for (const t of tier.longerTerms ?? []) {
+      const offer = boxingDayTerm(tier.name, t.label, studio.slug);
+      if (!offer && !IS_PREVIEW) continue;
+      byTerm[t.label] = {
+        label: t.label,
+        price: offer?.price ?? BOXING_DAY.terms[tier.name]?.[t.label]?.price ?? "TBC",
+        unit: tier.unit,
+        note: `${t.label.replace(/s$/, "").replace(" ", "-")} minimum (${t.weeks} weeks). ${BOXING_DAY.shortTerms} ${BOXING_DAY.endsLabel}.`,
+        href: offer ? mindbodyContractUrl(studio.mindbody.studioId, offer.contractId) : "#",
+        badge: BOXING_DAY.name,
+        highlight: BOXING_DAY.highlight,
+        highlightDetail: BOXING_DAY.highlightDetail,
+      };
+    }
+  } else if (longerTermsOn(studio)) {
     for (const t of tier.longerTerms ?? []) {
       byTerm[t.label] = {
         label: t.label,
@@ -74,6 +95,14 @@ function termCard(tier: PricingTier, studio: Studio): MembershipTermCard {
 /** The term switch: standard first, then each longer term on offer. */
 function membershipTerms(tiers: PricingTier[], studio: Studio): MembershipTerm[] {
   const terms: MembershipTerm[] = [{ key: STANDARD, label: "12 weeks" }];
+  if (boxingDayLive()) {
+    const labels = Array.from(new Set(tiers.flatMap((t) => (t.longerTerms ?? []).map((l) => l.label))));
+    for (const label of labels) {
+      const any = tiers.some((t) => boxingDayTerm(t.name, label, studio.slug)) || IS_PREVIEW;
+      if (any) terms.push({ key: label, label, hint: BOXING_DAY.name });
+    }
+    return terms;
+  }
   if (!longerTermsOn(studio)) return terms;
   const labels = Array.from(new Set(tiers.flatMap((t) => (t.longerTerms ?? []).map((l) => l.label))));
   return [...terms, ...labels.map((label) => ({ key: label, label }))];
@@ -121,7 +150,11 @@ export default function PricingPage({ params }: Props) {
             const terms = group === "membership" ? membershipTerms(tiers, studio) : [];
             const standardOnly = tiers.filter((t) => !t.longerTerms?.length).map((t) => t.name);
             return (
-              <div key={group} className={gi === 0 ? "mt-8 md:mt-14" : "mt-14"}>
+              <div
+                key={group}
+                id={group === "membership" ? "memberships" : undefined}
+                className={`${gi === 0 ? "mt-8 md:mt-14" : "mt-14"} scroll-mt-20`}
+              >
                 <h2 className="text-3xl md:text-4xl">{title}</h2>
                 <p className="mt-2 text-charcoal/75">{lede}</p>
                 {terms.length > 1 ? (
@@ -150,6 +183,11 @@ export default function PricingPage({ params }: Props) {
                     />
                   ))}
                 </div>
+                )}
+                {group === "membership" && boxingDayShowable(studio.slug) && (
+                  <p className="mt-3 max-w-3xl text-xs text-brown/75">
+                    <strong className="font-semibold">{BOXING_DAY.name}:</strong> {BOXING_DAY.fullTerms} {BOXING_DAY.endsLabel}.
+                  </p>
                 )}
               </div>
             );
