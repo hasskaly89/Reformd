@@ -32,6 +32,7 @@ type Props = {
   standardOnlyNote?: string;
   /** Studio slug, for click tracking */
   studio?: string;
+  promo?: { label: string; freeWeeks: number };
 };
 
 /**
@@ -46,6 +47,7 @@ export function MembershipTerms({
   studioName,
   standardOnlyNote,
   studio,
+  promo,
 }: Props) {
   const [active, setActive] = useState(terms[0]?.key);
   const shown = cards.filter((c) => active && c.byTerm[active]);
@@ -103,6 +105,7 @@ export function MembershipTerms({
             options={[c.byTerm[active!]!]}
             studio={studio}
             group="membership"
+            promo={promo}
           />
         ))}
       </div>

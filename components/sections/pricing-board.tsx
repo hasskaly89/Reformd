@@ -5,7 +5,8 @@ import { useEffect, useState } from "react";
 
 import { MembershipTerms, type MembershipTerm, type MembershipTermCard } from "@/components/sections/membership-terms";
 import { PricingCard } from "@/components/sections/pricing-card";
-import type { PricingGroup, StudioSlug } from "@/lib/constants";
+import { BOXING_DAY_OFFER, type PricingGroup, type StudioSlug } from "@/lib/constants";
+import { IS_PREVIEW } from "@/lib/site-env";
 import { isStudioSlug } from "@/lib/studio-cookie";
 import { readStudio, rememberStudio, timetableHref } from "@/lib/studio-pref";
 
@@ -32,6 +33,12 @@ type Props = { studios: StudioView[]; pendingGroups: GroupView[]; creche: string
 export function PricingBoard({ studios, pendingGroups, creche }: Props) {
   const [slug, setSlug] = useState<StudioSlug | undefined>();
   const [nudge, setNudge] = useState(false);
+  /** Boxing Day offer: live only once the owner confirms dates; on previews with ?promo=boxing-day */
+  const [promoOn, setPromoOn] = useState(BOXING_DAY_OFFER.live);
+
+  useEffect(() => {
+    if (IS_PREVIEW && new URLSearchParams(window.location.search).get("promo") === "boxing-day") setPromoOn(true);
+  }, []);
 
   useEffect(() => {
     const q = new URLSearchParams(window.location.search).get("studio");
@@ -63,6 +70,21 @@ export function PricingBoard({ studios, pendingGroups, creche }: Props) {
   return (
     <section className="bg-cream" onClickCapture={onClickCapture}>
       <div className="container-tight pb-10 pt-6 md:py-20">
+        {promoOn && (
+          <div className="mb-6 rounded-lg bg-brown p-5 text-cream sm:p-6">
+            <p className="eyebrow !text-cream/80">
+              {BOXING_DAY_OFFER.name}
+              {BOXING_DAY_OFFER.dates ? ` · Ends ${BOXING_DAY_OFFER.dates.end}` : " · Dates TBC"}
+            </p>
+            <p className="mt-2 font-display text-2xl font-semibold uppercase leading-tight sm:text-3xl">{BOXING_DAY_OFFER.headline}</p>
+            <p className="mt-2 text-sm text-cream/85">New memberships only. Your first week is $0 at checkout.</p>
+            <a href="#memberships" className="btn btn-light btn-sm mt-4">See memberships ↓</a>
+            <details className="mt-4 text-xs text-cream/80">
+              <summary className="cursor-pointer underline underline-offset-4">Offer terms</summary>
+              <p className="mt-2 leading-relaxed">{BOXING_DAY_OFFER.terms}</p>
+            </details>
+          </div>
+        )}
         <div
           id="choose-studio"
           data-no-reveal
@@ -101,7 +123,7 @@ export function PricingBoard({ studios, pendingGroups, creche }: Props) {
         </div>
 
         {groups.map(({ group, title, lede, cta, terms, cards, standardOnlyNote }, gi) => (
-          <div key={group} className={gi === 0 ? "mt-10 md:mt-14" : "mt-14"} data-studio={slug}>
+          <div key={group} id={group === "membership" ? "memberships" : undefined} className={`scroll-mt-28 ${gi === 0 ? "mt-10 md:mt-14" : "mt-14"}`} data-studio={slug}>
             <h2 className="text-3xl md:text-4xl">{title}</h2>
             <p className="mt-2 text-charcoal/75">{lede}</p>
             {terms.length > 1 ? (
@@ -112,6 +134,7 @@ export function PricingBoard({ studios, pendingGroups, creche }: Props) {
                 studioName={studio?.name ?? "your studio"}
                 studio={slug}
                 standardOnlyNote={standardOnlyNote}
+                promo={promoOn && BOXING_DAY_OFFER.groups.includes(group) ? { label: "Boxing Day", freeWeeks: BOXING_DAY_OFFER.freeWeeks } : undefined}
               />
             ) : (
               <div
@@ -131,6 +154,7 @@ export function PricingBoard({ studios, pendingGroups, creche }: Props) {
                     options={[c.byTerm.standard!]}
                     studio={slug}
                     group={group}
+                    promo={promoOn && BOXING_DAY_OFFER.groups.includes(group) ? { label: "Boxing Day", freeWeeks: BOXING_DAY_OFFER.freeWeeks } : undefined}
                   />
                 ))}
               </div>

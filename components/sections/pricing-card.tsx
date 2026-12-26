@@ -23,6 +23,8 @@ type Props = {
   /** For click tracking: studio slug and pricing group (intro / membership / student / pack) */
   studio?: string;
   group?: string;
+  /** Preview of a seasonal offer on this tile: free weeks at the shown weekly price */
+  promo?: { label: string; freeWeeks: number };
 };
 
 /**
@@ -30,7 +32,7 @@ type Props = {
  * (12 weeks / 6 months / 12 months); the first option renders on the server,
  * so the default price and link work without JavaScript.
  */
-export function PricingCard({ name, detail, featured, cta, studioName, options, studio, group }: Props) {
+export function PricingCard({ name, detail, featured, cta, studioName, options, studio, group, promo }: Props) {
   const [i, setI] = useState(0);
   const o = options[i] ?? options[0];
   const muted = featured ? "text-cream/80" : "text-charcoal/75";
@@ -55,6 +57,11 @@ export function PricingCard({ name, detail, featured, cta, studioName, options, 
         featured ? "border-brown bg-brown text-cream" : "border-brown/15 bg-cement-50"
       }`}
     >
+      {promo && (
+        <p className={`-mx-6 -mt-6 mb-5 rounded-t-sm px-6 py-2 text-xs font-semibold uppercase tracking-wide ${featured ? "bg-cream text-brown" : "bg-brown text-cream"}`}>
+          {promo.label} · {promo.freeWeeks} free weeks
+        </p>
+      )}
       <h3 className={`text-lg ${featured ? "!text-cream" : ""}`}>{name}</h3>
       <p className={`mt-1 text-sm ${muted}`}>{detail}</p>
 
@@ -71,6 +78,11 @@ export function PricingCard({ name, detail, featured, cta, studioName, options, 
           </span>
         )}
       </p>
+      {promo && o.unit === "/wk" && (
+        <p className={`mt-2 text-sm font-semibold ${featured ? "text-cream" : "text-brown"}`}>
+          Save ${(promo.freeWeeks * Number(o.price.replace(/[^0-9.]/g, ""))).toLocaleString("en-AU")} in your first 4 months
+        </p>
+      )}
       {o.note && <p className={`mt-2 text-xs ${featured ? "text-cream/75" : "text-brown/75"}`}>{o.note}</p>}
       {options.length > 1 && (
         <div
