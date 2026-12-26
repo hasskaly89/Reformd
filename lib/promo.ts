@@ -25,6 +25,10 @@ export const BOXING_DAY = {
   /** Offer runs to the end of 28 Dec; normal 6/12-month terms return at 12:01am 29 Dec AEDT. */
   endsAt: "2026-12-29T00:01:00+11:00",
   endsLabel: "Ends 28 Dec",
+  /** Owner's terms (26 Dec, relayed via the PR #8 session; confirm wording with the owner before merge). */
+  shortTerms: "1 free week a month for your first 4 months. New memberships only.",
+  fullTerms:
+    "New memberships only. Includes 1 free week per month for the first 4 months (Week 1 is $0 at checkout; Weeks 5, 9, and 13 will be adjusted to $0 on your autopay schedule by our team). Standard weekly billing applies for all other weeks and upon renewal.",
   /** Keyed by membership name, then term label ("6 months" / "12 months"). */
   terms: {
     Essentials: {

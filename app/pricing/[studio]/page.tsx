@@ -18,7 +18,7 @@ import {
   type StudioSlug,
 } from "@/lib/constants";
 import { withOg } from "@/lib/meta";
-import { BOXING_DAY, boxingDayLive, boxingDayTerm } from "@/lib/promo";
+import { BOXING_DAY, boxingDayLive, boxingDayShowable, boxingDayTerm } from "@/lib/promo";
 import { IS_PREVIEW } from "@/lib/site-env";
 
 /** Rebuilt at most every minute, so the Boxing Day tiles switch back on time (29 Dec, 12:01am). */
@@ -71,7 +71,7 @@ function termCard(tier: PricingTier, studio: Studio): MembershipTermCard {
         label: t.label,
         price: offer?.price ?? "TBC",
         unit: tier.unit,
-        note: `${t.label.replace(/s$/, "").replace(" ", "-")} minimum (${t.weeks} weeks). ${BOXING_DAY.endsLabel}.`,
+        note: `${t.label.replace(/s$/, "").replace(" ", "-")} minimum (${t.weeks} weeks). ${BOXING_DAY.shortTerms} ${BOXING_DAY.endsLabel}.`,
         href: offer ? mindbodyContractUrl(studio.mindbody.studioId, offer.contractId) : "#",
         badge: BOXING_DAY.name,
       };
@@ -181,6 +181,11 @@ export default function PricingPage({ params }: Props) {
                     />
                   ))}
                 </div>
+                )}
+                {group === "membership" && boxingDayShowable(studio.slug) && (
+                  <p className="mt-3 max-w-3xl text-xs text-brown/75">
+                    <strong className="font-semibold">{BOXING_DAY.name}:</strong> {BOXING_DAY.fullTerms} {BOXING_DAY.endsLabel}.
+                  </p>
                 )}
               </div>
             );
