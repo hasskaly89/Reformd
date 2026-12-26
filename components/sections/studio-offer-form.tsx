@@ -114,7 +114,7 @@ export function StudioOfferForm({ studio }: { studio: Studio }) {
         )}
 
         <button type="submit" disabled={status !== "idle"} className="btn btn-primary w-full text-base">
-          {status === "idle" ? "Claim my 4 classes →" : "Taking you to checkout…"}
+          {status === "idle" ? "Get my 4 classes →" : "Taking you to checkout…"}
         </button>
         <p className="text-center text-xs text-charcoal/70">Next: pick your first class and pay securely on Mindbody.</p>
       </form>
