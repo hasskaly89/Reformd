@@ -6,6 +6,8 @@ import { useEffect, useState } from "react";
 
 import { CRECHE, STUDIO_LIST } from "@/lib/constants";
 
+import { HERO_PHOTOS, type HeroPhoto } from "./hero-photos";
+
 /* Preview-only hero layouts for the owner to compare. Copy and prices come from lib/constants. */
 
 function IntroButtons({ light = false }: { light?: boolean }) {
@@ -31,19 +33,13 @@ function IntroButtons({ light = false }: { light?: boolean }) {
   );
 }
 
+
 /** Full-screen photo hero: the image fills the first screen, text sits on a dark fade. */
-export function HeroFullBleed() {
+export function HeroFullBleed({ photo = "kneeling" }: { photo?: HeroPhoto }) {
+  const ph = HERO_PHOTOS[photo];
   return (
     <section className="relative isolate flex min-h-[calc(100svh-4rem)] items-end overflow-hidden md:min-h-[calc(100svh-5rem)]">
-      <Image
-        src="/images/shoot/members-laughing.jpg"
-        alt="Members laughing together on the reformers at Reformd"
-        fill
-        priority
-        sizes="100vw"
-        className="-z-10 object-cover"
-        style={{ objectPosition: "50% 35%" }}
-      />
+      <Image src={ph.src} alt={ph.alt} fill priority sizes="100vw" className="-z-10 object-cover" style={{ objectPosition: ph.pos }} />
       <div aria-hidden className="absolute inset-0 -z-10 bg-gradient-to-t from-charcoal/90 via-charcoal/60 to-charcoal/25 lg:bg-gradient-to-r lg:from-charcoal/80 lg:via-charcoal/40 lg:to-transparent" />
       <div className="container-tight w-full pb-12 pt-24 md:pb-16 lg:pb-20">
         <div className="max-w-xl">
@@ -63,9 +59,9 @@ type Slide = { img: string; alt: string; pos: string; eyebrow: string; title: st
 
 const SLIDES: Slide[] = [
   {
-    img: "/images/shoot/members-laughing.jpg",
-    alt: "Members laughing together on the reformers at Reformd",
-    pos: "50% 35%",
+    img: "/images/shoot/dynamic-kneeling-class.jpg",
+    alt: "Member kneeling on a reformer pulling the straps in a Dynamic class",
+    pos: "60% 30%",
     eyebrow: "Reformer Pilates · Cecil Hills & Kings Park",
     title: "Redefine strength, reform your body.",
     body: "Small classes. Expert instructors. Every level welcome.",
