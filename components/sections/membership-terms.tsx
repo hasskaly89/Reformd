@@ -30,6 +30,8 @@ type Props = {
   studioName: string;
   /** Shown under the cards when a longer term hides some tiers */
   standardOnlyNote?: string;
+  /** Shown above the cards on the first term when a tier there has a different minimum (e.g. Lite, 26 weeks) */
+  firstTermNote?: string;
 };
 
 /**
@@ -43,6 +45,7 @@ export function MembershipTerms({
   cta,
   studioName,
   standardOnlyNote,
+  firstTermNote,
 }: Props) {
   const [active, setActive] = useState(terms[0]?.key);
   const shown = cards.filter((c) => active && c.byTerm[active]);
@@ -88,6 +91,9 @@ export function MembershipTerms({
         })}
       </div>
 
+      {firstTermNote && active === terms[0]?.key && (
+        <p className="mt-4 text-sm font-medium text-brown">{firstTermNote}</p>
+      )}
       <div data-no-reveal className={`mt-6 grid gap-4 sm:grid-cols-2 ${cols}`}>
         {shown.map((c) => (
           <PricingCard

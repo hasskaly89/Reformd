@@ -245,7 +245,7 @@ export function StudioDetail({ studio }: { studio: Studio }) {
           <h2 className="text-3xl !text-cream md:text-4xl">Try {studio.shortName}: 4 classes for $49.</h2>
           <div className="flex flex-wrap gap-3">
             <a href="#claim" className="btn btn-light">
-              Claim my 4 classes
+              Get my 4 classes
             </a>
             <a href={`https://www.instagram.com/${studio.instagram}/`} target="_blank" rel="noopener noreferrer" className="btn btn-outline-light">
               Message us on Instagram

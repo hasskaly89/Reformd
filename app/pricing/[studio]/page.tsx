@@ -149,6 +149,11 @@ export default function PricingPage({ params }: Props) {
             const tiers = PRICING_TIERS.filter((t) => t.group === group);
             const terms = group === "membership" ? membershipTerms(tiers, studio) : [];
             const standardOnly = tiers.filter((t) => !t.longerTerms?.length).map((t) => t.name);
+            // A tier on the first tab whose minimum isn't the tab's 12 weeks (Lite: 26 weeks), so the tab doesn't mislead
+            const odd = tiers.filter((t) => t.note && !/^12-week/.test(t.note));
+            const firstTermNote = odd.length
+              ? `${odd.map((t) => `${t.name} has a ${t.note!.split(".")[0].toLowerCase()}`).join("; ")}. The other plans here are 12 weeks.`
+              : undefined;
             return (
               <div
                 key={group}
@@ -163,6 +168,7 @@ export default function PricingPage({ params }: Props) {
                     cards={tiers.map((t) => termCard(t, studio))}
                     cta={cta}
                     studioName={studio.shortName}
+                    firstTermNote={firstTermNote}
                     standardOnlyNote={`${standardOnly.join(" and ")} ${standardOnly.length === 1 ? "is" : "are"} on standard terms only.`}
                   />
                 ) : (
