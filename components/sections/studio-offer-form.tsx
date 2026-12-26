@@ -62,8 +62,8 @@ export function StudioOfferForm({ studio }: { studio: Studio }) {
   }
 
   return (
-    <div id="claim" className="scroll-mt-28 rounded-sm bg-white px-6 pb-6 pt-1 sm:px-8 sm:pb-8 lg:p-8 lg:shadow-[0_1px_0_rgba(79,62,51,0.08),0_18px_40px_-24px_rgba(79,62,51,0.45)]">
-      {/* Phones (bottom sheet, step 2): they've already chosen the offer, so just ask for details */}
+    <div id="claim" className="scroll-mt-28 rounded-sm bg-white p-6 sm:p-8 shadow-[0_1px_0_rgba(79,62,51,0.08),0_18px_40px_-24px_rgba(79,62,51,0.45)]">
+      {/* Phones (opened from the Claim button): they've already chosen the offer, so just ask for details */}
       <div className="lg:hidden">
         <p className="eyebrow">4 classes for $49 · {studio.shortName}</p>
         <h2 className="mt-2 text-2xl">Your details</h2>
