@@ -2,7 +2,7 @@ import Link from "next/link";
 
 import { FirstVisit } from "@/components/sections/first-visit";
 import { InstagramFeed } from "@/components/sections/instagram-feed";
-import { StudioOfferForm } from "@/components/sections/studio-offer-form";
+import { StudioOfferSheet } from "@/components/sections/studio-offer-sheet";
 import { Testimonials } from "@/components/sections/testimonials";
 import { ImageSlot } from "@/components/ui/image-slot";
 import { SectionHeading } from "@/components/ui/section-heading";
@@ -26,8 +26,18 @@ export function StudioDetail({ studio }: { studio: Studio }) {
 
       {/* Hero: keyword H1, proof, and the intro-offer form on the first screen */}
       <section className="bg-gradient-to-b from-cream to-cement-100/60">
-        <div className="container-tight grid gap-8 pb-12 pt-8 md:pb-16 md:pt-10 lg:grid-cols-2 lg:gap-x-12 lg:gap-y-8 lg:pb-20 lg:pt-12">
-          <div className="lg:col-start-1 lg:row-start-1">
+        <div className="container-tight grid pb-12 pt-4 md:pb-16 md:pt-10 lg:grid-cols-2 lg:gap-x-12 lg:gap-y-8 lg:pb-20 lg:pt-12">
+          {/* On phones this column's children join the grid (contents) so the $49 form can sit right under the address. */}
+          <div className="max-lg:contents lg:col-start-1 lg:row-start-1">
+            {/* Phones: a short, wide photo of the studio first */}
+            <ImageSlot
+              src={studio.image}
+              alt={`Inside the Reformd Pilates ${studio.suburb} reformer studio`}
+              aspect="aspect-[16/9]"
+              priority
+              sizes="100vw"
+              className="mb-6 rounded-sm lg:hidden"
+            />
             <p className="eyebrow">{studio.region}</p>
             <h1 className="mt-5 text-[2.125rem] min-[375px]:text-[2.5rem] sm:text-5xl md:text-6xl lg:text-[3.5rem] xl:text-6xl">
               Reformer Pilates in {studio.suburb}
@@ -50,9 +60,9 @@ export function StudioDetail({ studio }: { studio: Studio }) {
                 </a>
               </p>
             </div>
-            <p className="mt-4 max-w-md text-lg text-charcoal/75">{studio.blurb}</p>
+            <p className="mt-5 max-w-md text-lg text-charcoal/75 max-lg:order-2 lg:mt-4">{studio.blurb}</p>
             {rating && (
-              <a href={rating.url} target="_blank" rel="noopener noreferrer" className="mt-6 inline-flex items-center gap-3">
+              <a href={rating.url} target="_blank" rel="noopener noreferrer" className="mt-6 inline-flex items-center gap-3 max-lg:order-2 max-lg:justify-self-start">
                 <span className="font-display text-3xl font-semibold leading-none text-brown tabular">{rating.rating}</span>
                 <span className="text-sm leading-snug text-charcoal/80">
                   <span aria-hidden className="text-[#E8A33D]">★★★★★</span>
@@ -64,11 +74,10 @@ export function StudioDetail({ studio }: { studio: Studio }) {
             )}
           </div>
 
-          <div className="lg:col-start-2 lg:row-span-2 lg:row-start-1">
-            <StudioOfferForm studio={studio} />
-          </div>
+          {/* $49 form: inline on desktop; on phones a Claim button under the address that opens the form in place */}
+          <StudioOfferSheet studio={studio} className="max-lg:order-1 lg:col-start-2 lg:row-span-2 lg:row-start-1" />
 
-          <div className="lg:col-start-1 lg:row-start-2">
+          <div className="mt-8 max-lg:order-3 lg:col-start-1 lg:row-start-2 lg:mt-0">
             <ul className="grid gap-2.5 text-base text-charcoal/85">
               {facts.map((f) => (
                 <li key={f} className="flex gap-3">
@@ -83,7 +92,7 @@ export function StudioDetail({ studio }: { studio: Studio }) {
               aspect="aspect-[16/10]"
               priority
               sizes="(min-width: 1024px) 45vw, 100vw"
-              className="mt-8 rounded-sm"
+              className="mt-8 hidden rounded-sm lg:block"
             />
           </div>
         </div>
