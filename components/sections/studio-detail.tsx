@@ -73,7 +73,7 @@ export function StudioDetail({ studio }: { studio: Studio }) {
             </div>
             {/* Phones: the $49 offer as one button on the first screen; it opens the form */}
             <div className="mt-5 lg:hidden">
-              <a href="#claim" data-track-location="studio hero offer button" className="btn btn-primary w-full">
+              <a href="#claim" data-claim-direct data-track-location="studio hero offer button" className="btn btn-primary w-full">
                 4 classes for $49 · Claim →
               </a>
               <p className="mt-2 text-center text-xs text-charcoal/70">New clients only · any class · 14 days from first use</p>
@@ -269,7 +269,7 @@ export function StudioDetail({ studio }: { studio: Studio }) {
         <div className="container-tight flex flex-col items-start gap-6 py-14 md:flex-row md:items-center md:justify-between">
           <h2 className="text-3xl !text-cream md:text-4xl">Try {studio.shortName}: 4 classes for $49.</h2>
           <div className="flex flex-wrap gap-3">
-            <a href="#claim" className="btn btn-light">
+            <a href="#claim" data-claim-direct className="btn btn-light">
               Claim my 4 classes
             </a>
             <a href={`https://www.instagram.com/${studio.instagram}/`} target="_blank" rel="noopener noreferrer" className="btn btn-outline-light">

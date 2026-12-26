@@ -62,10 +62,18 @@ export function StudioOfferForm({ studio }: { studio: Studio }) {
   }
 
   return (
-    <div id="claim" className="scroll-mt-28 rounded-sm bg-white p-6 shadow-[0_1px_0_rgba(79,62,51,0.08),0_18px_40px_-24px_rgba(79,62,51,0.45)] sm:p-8">
-      <p className="eyebrow">New to Reformd {studio.shortName}?</p>
-      <h2 className="mt-3 text-3xl sm:text-4xl">4 classes for $49.</h2>
-      <p className="mt-2 text-sm text-charcoal/75">Any class, any time. New clients only, valid 14 days from first use. No lock-in.</p>
+    <div id="claim" className="scroll-mt-28 rounded-sm bg-white px-6 pb-6 pt-1 sm:px-8 sm:pb-8 lg:p-8 lg:shadow-[0_1px_0_rgba(79,62,51,0.08),0_18px_40px_-24px_rgba(79,62,51,0.45)]">
+      {/* Phones (bottom sheet, step 2): they've already chosen the offer, so just ask for details */}
+      <div className="lg:hidden">
+        <p className="eyebrow">4 classes for $49 · {studio.shortName}</p>
+        <h2 className="mt-2 text-2xl">Your details</h2>
+      </div>
+      {/* Desktop: the full offer card beside the heading, as live */}
+      <div className="hidden lg:block">
+        <p className="eyebrow">New to Reformd {studio.shortName}?</p>
+        <h2 className="mt-3 text-3xl sm:text-4xl">4 classes for $49.</h2>
+        <p className="mt-2 text-sm text-charcoal/75">Any class, any time. New clients only, valid 14 days from first use. No lock-in.</p>
+      </div>
 
       <form onSubmit={onSubmit} className="mt-6 grid gap-4" noValidate>
         <div className="grid gap-4 sm:grid-cols-2">

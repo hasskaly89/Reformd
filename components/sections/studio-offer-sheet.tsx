@@ -20,15 +20,18 @@ const AUTO_KEY = "rf-offer-sheet-dismissed";
  */
 export function StudioOfferSheet({ studio, className = "" }: { studio: Studio; className?: string }) {
   const [open, setOpen] = useState(false);
+  /** "offer" = the simple first step (just the offer and one button); "details" = the form. */
+  const [step, setStep] = useState<"offer" | "details">("offer");
   const sheetRef = useRef<HTMLDivElement>(null);
   const lastTrigger = useRef<HTMLElement | null>(null);
 
   const isMobile = () => typeof window !== "undefined" && window.matchMedia(MOBILE).matches;
 
   const openSheet = useCallback(
-    (trigger: "tap" | "auto") => {
+    (trigger: "tap" | "auto", first: "offer" | "details" = "offer") => {
       if (!isMobile()) return;
       lastTrigger.current = document.activeElement as HTMLElement | null;
+      setStep(first);
       setOpen(true);
       void track("offer_sheet_open", { studio: studio.slug, trigger });
     },
@@ -46,10 +49,11 @@ export function StudioOfferSheet({ studio, className = "" }: { studio: Studio; c
   // Any "#claim" link (claim button, sticky booking bar, closing CTA) opens the sheet on phones.
   useEffect(() => {
     const onClick = (e: MouseEvent) => {
-      const a = (e.target as HTMLElement | null)?.closest?.('a[href="#claim"], button[data-open-offer]');
+      const a = (e.target as HTMLElement | null)?.closest?.('a[href="#claim"]');
       if (!a || !isMobile()) return;
       e.preventDefault();
-      openSheet("tap");
+      // A button that already says "Claim" goes straight to details; anything else shows the offer first.
+      openSheet("tap", a.hasAttribute("data-claim-direct") ? "details" : "offer");
     };
     document.addEventListener("click", onClick, true);
     if (window.location.hash === "#claim") openSheet("tap");
@@ -76,14 +80,22 @@ export function StudioOfferSheet({ studio, className = "" }: { studio: Studio; c
     window.addEventListener("resize", onResize);
     const prev = document.body.style.overflow;
     document.body.style.overflow = "hidden";
-    const t = window.setTimeout(() => sheetRef.current?.querySelector<HTMLInputElement>("input")?.focus(), 250);
+    const t = window.setTimeout(() => {
+      const target = step === "details" ? sheetRef.current?.querySelector<HTMLInputElement>("#claim input") : sheetRef.current?.querySelector<HTMLButtonElement>("[data-offer-claim]");
+      target?.focus();
+    }, 250);
     return () => {
       document.removeEventListener("keydown", onKey);
       window.removeEventListener("resize", onResize);
       document.body.style.overflow = prev;
       window.clearTimeout(t);
     };
-  }, [open, close]);
+  }, [open, close, step]);
+
+  const toDetails = () => {
+    setStep("details");
+    void track("offer_sheet_claim", { studio: studio.slug });
+  };
 
   return (
     <>
@@ -115,7 +127,29 @@ export function StudioOfferSheet({ studio, className = "" }: { studio: Studio; c
             ×
           </button>
         </div>
-        <StudioOfferForm studio={studio} />
+        {/* Step 1 (phones): just the offer and one button */}
+        {step === "offer" && (
+          <div className="px-6 pb-8 pt-2 text-center lg:hidden">
+            <p className="eyebrow">New to Reformd {studio.shortName}?</p>
+            <p className="mt-3 font-display text-4xl font-semibold uppercase leading-none text-brown">4 classes for $49</p>
+            <p className="mt-3 text-sm text-charcoal/75">Any class, any time · 14 days from first use · no lock-in</p>
+            <button type="button" data-offer-claim onClick={toDetails} className="btn btn-primary mt-6 w-full">
+              Claim 4 classes →
+            </button>
+            <button type="button" onClick={close} className="mt-3 inline-flex min-h-[44px] items-center text-sm text-charcoal/70 underline underline-offset-4">
+              No thanks
+            </button>
+          </div>
+        )}
+        {/* Step 2 on phones (and always inline on desktop): the details form */}
+        <div className={step === "offer" ? "hidden lg:block" : undefined}>
+          {step === "details" && (
+            <button type="button" onClick={() => setStep("offer")} className="ml-4 inline-flex min-h-[44px] items-center px-2 text-sm text-charcoal/70 lg:hidden">
+              ← Back
+            </button>
+          )}
+          <StudioOfferForm studio={studio} />
+        </div>
       </div>
     </>
   );
