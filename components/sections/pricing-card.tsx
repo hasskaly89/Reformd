@@ -13,6 +13,9 @@ export type PricingCardOption = {
   save?: string;
   /** A limited-time label shown above the price, e.g. "Boxing Day offer" */
   badge?: string;
+  /** A short offer line shown in a box under the price, e.g. "4 weeks free" */
+  highlight?: string;
+  highlightDetail?: string;
 };
 
 type Props = {
@@ -65,6 +68,16 @@ export function PricingCard({ name, detail, featured, cta, studioName, options }
           </span>
         )}
       </p>
+      {o.highlight && (
+        <p
+          className={`mt-3 rounded-sm border px-3 py-2 text-sm ${
+            featured ? "border-cream/40 bg-cream/10 text-cream" : "border-brown/25 bg-cream text-brown"
+          }`}
+        >
+          <strong className="block text-base font-semibold">{o.highlight}</strong>
+          {o.highlightDetail}
+        </p>
+      )}
       {o.note && <p className={`mt-2 text-xs ${featured ? "text-cream/75" : "text-brown/75"}`}>{o.note}</p>}
       {options.length > 1 && (
         <div

@@ -9,6 +9,7 @@ import { IS_PREVIEW } from "@/lib/site-env";
  * off in Mindbody for the offer). At `endsAt` the site switches back by itself:
  * the pricing pages revalidate every minute and the banner checks the clock.
  *
+ * Prices: owner confirmed 26 Dec they match the normal 6/12-month prices.
  * Prices and Mindbody codes MUST come from the owner / Mindbody. Until a term
  * has both, production hides that 6/12-month option (so nobody lands on
  * Mindbody's "pick a contract" list) and previews show "TBC" placeholders.
@@ -26,22 +27,25 @@ export const BOXING_DAY = {
   endsAt: "2026-12-29T00:01:00+11:00",
   endsLabel: "Ends 28 Dec",
   /** Owner's terms (26 Dec, relayed via the PR #8 session; confirm wording with the owner before merge). */
-  shortTerms: "1 free week a month for your first 4 months. New memberships only.",
+  /** The tile highlight: 1 free week a month for the first 4 months = 4 free weeks (weeks 1, 5, 9, 13). */
+  highlight: "4 weeks free",
+  highlightDetail: "1 free week a month for your first 4 months",
+  shortTerms: "New memberships only.",
   fullTerms:
     "New memberships only. Includes 1 free week per month for the first 4 months (Week 1 is $0 at checkout; Weeks 5, 9, and 13 will be adjusted to $0 on your autopay schedule by our team). Standard weekly billing applies for all other weeks and upon renewal.",
   /** Keyed by membership name, then term label ("6 months" / "12 months"). */
   terms: {
     Essentials: {
-      "6 months": { price: null, contractIds: { "cecil-hills": null, "kings-park": null } },
-      "12 months": { price: null, contractIds: { "cecil-hills": null, "kings-park": null } },
+      "6 months": { price: "$43", contractIds: { "cecil-hills": null, "kings-park": null } },
+      "12 months": { price: "$39", contractIds: { "cecil-hills": null, "kings-park": null } },
     },
     Accelerate: {
-      "6 months": { price: null, contractIds: { "cecil-hills": null, "kings-park": null } },
-      "12 months": { price: null, contractIds: { "cecil-hills": null, "kings-park": null } },
+      "6 months": { price: "$65", contractIds: { "cecil-hills": null, "kings-park": null } },
+      "12 months": { price: "$60", contractIds: { "cecil-hills": null, "kings-park": null } },
     },
     Infinite: {
-      "6 months": { price: null, contractIds: { "cecil-hills": null, "kings-park": null } },
-      "12 months": { price: null, contractIds: { "cecil-hills": null, "kings-park": null } },
+      "6 months": { price: "$79", contractIds: { "cecil-hills": null, "kings-park": null } },
+      "12 months": { price: "$74", contractIds: { "cecil-hills": null, "kings-park": null } },
     },
   } as Record<string, Record<string, PromoTerm>>,
 };

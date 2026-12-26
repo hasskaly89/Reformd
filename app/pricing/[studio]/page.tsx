@@ -69,11 +69,13 @@ function termCard(tier: PricingTier, studio: Studio): MembershipTermCard {
       if (!offer && !IS_PREVIEW) continue;
       byTerm[t.label] = {
         label: t.label,
-        price: offer?.price ?? "TBC",
+        price: offer?.price ?? BOXING_DAY.terms[tier.name]?.[t.label]?.price ?? "TBC",
         unit: tier.unit,
         note: `${t.label.replace(/s$/, "").replace(" ", "-")} minimum (${t.weeks} weeks). ${BOXING_DAY.shortTerms} ${BOXING_DAY.endsLabel}.`,
         href: offer ? mindbodyContractUrl(studio.mindbody.studioId, offer.contractId) : "#",
         badge: BOXING_DAY.name,
+        highlight: BOXING_DAY.highlight,
+        highlightDetail: BOXING_DAY.highlightDetail,
       };
     }
   } else if (longerTermsOn(studio)) {
