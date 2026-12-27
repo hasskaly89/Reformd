@@ -25,8 +25,8 @@ const STUDIO_POPUP_PAGES: Record<string, { studio: StudioSlug; delayMs: number }
 const OPEN_EVENT = "reformd:offer-open";
 
 /** Open the offer pop-up on demand (a tapped button), even if it was closed in the last 7 days. */
-export function openOfferPopup(trigger: string) {
-  window.dispatchEvent(new CustomEvent(OPEN_EVENT, { detail: { trigger } }));
+export function openOfferPopup(trigger: string, studio?: StudioSlug) {
+  window.dispatchEvent(new CustomEvent(OPEN_EVENT, { detail: { trigger, studio } }));
 }
 
 const store = {
@@ -73,6 +73,8 @@ export function IntroPopup() {
   // On demand (a tapped button): always opens
   useEffect(() => {
     const onOpen = (e: Event) => {
+      const picked = (e as CustomEvent).detail?.studio as StudioSlug | undefined;
+      if (picked) setStudio(picked);
       setStatus("idle");
       setOpen(true);
       void trackGa("offer_popup_open", { trigger: (e as CustomEvent).detail?.trigger ?? "button", page_path: pathname });

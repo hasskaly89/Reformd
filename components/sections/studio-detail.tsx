@@ -104,7 +104,7 @@ export function StudioDetail({ studio }: { studio: Studio }) {
           {landing ? (
             <>
               {/* Phones: one button that opens the $49 pop-up */}
-              <StudioOfferButton className="max-lg:order-1" />
+              <StudioOfferButton className="max-lg:order-1" scheduleHref={`/schedule/${studio.slug}`} />
               {/* Desktop: the studio photo, large, on the right */}
               <ImageSlot
                 src={studio.image}

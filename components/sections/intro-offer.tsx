@@ -1,3 +1,4 @@
+import { OfferPopupButton } from "@/components/sections/offer-popup-button";
 import { ImageSlot } from "@/components/ui/image-slot";
 import { STUDIO_LIST } from "@/lib/constants";
 
@@ -15,15 +16,9 @@ export function IntroOffer() {
           </p>
           <div className="mt-6 flex flex-wrap gap-3">
             {STUDIO_LIST.map((st) => (
-              <a
-                key={st.slug}
-                href={st.mindbody.introOfferUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="btn btn-primary"
-              >
+              <OfferPopupButton key={st.slug} studio={st.slug} trigger="home intro offer">
                 Claim at {st.shortName} <span aria-hidden>→</span>
-              </a>
+              </OfferPopupButton>
             ))}
           </div>
         </div>

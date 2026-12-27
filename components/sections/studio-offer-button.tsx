@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useEffect } from "react";
 
 import { openOfferPopup } from "@/components/sections/intro-popup";
@@ -10,7 +11,7 @@ import { openOfferPopup } from "@/components/sections/intro-popup";
  * on the page (the closing band, the mobile booking bar) opens it too, because
  * this layout has no inline form to scroll to.
  */
-export function StudioOfferButton({ className = "" }: { className?: string }) {
+export function StudioOfferButton({ className = "", scheduleHref }: { className?: string; scheduleHref: string }) {
   useEffect(() => {
     const onClick = (e: MouseEvent) => {
       const a = (e.target as Element | null)?.closest?.('a[href="#claim"]');
@@ -28,6 +29,9 @@ export function StudioOfferButton({ className = "" }: { className?: string }) {
         4 classes for $49 · Claim →
       </button>
       <p className="mt-2 text-center text-xs text-charcoal/70">New clients only · any class · 14 days from first use</p>
+      <Link href={scheduleHref} className="btn btn-outline mt-3 w-full">
+        View timetable
+      </Link>
     </div>
   );
 }
