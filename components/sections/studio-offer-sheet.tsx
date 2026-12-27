@@ -15,7 +15,7 @@ const MOBILE = "(max-width: 1023px)";
  * place (nothing covers the page) and moves focus to the first field. Any other
  * "#claim" link (sticky booking bar, closing CTA) opens it too and scrolls to it.
  */
-export function StudioOfferSheet({ studio, className = "" }: { studio: Studio; className?: string }) {
+export function StudioOfferSheet({ studio, className = "", phoneOnly = false }: { studio: Studio; className?: string; phoneOnly?: boolean }) {
   const [open, setOpen] = useState(false);
 
   const reveal = useCallback(
@@ -46,7 +46,7 @@ export function StudioOfferSheet({ studio, className = "" }: { studio: Studio; c
   }, [reveal]);
 
   return (
-    <div className={`max-lg:mt-5 ${className}`}>
+    <div className={`max-lg:mt-5 ${phoneOnly ? "lg:hidden" : ""} ${className}`}>
       {/* Phones, before tapping: one clear button */}
       {!open && (
         <div className="lg:hidden">

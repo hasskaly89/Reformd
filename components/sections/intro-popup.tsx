@@ -21,6 +21,7 @@ const EXCLUDED = ["/pricing", "/schedule", "/privacy", "/api", "/studios"];
  */
 const STUDIO_POPUP_PAGES: Record<string, { studio: StudioSlug; delayMs: number }> = {
   "/studios/cecil-hills": { studio: "cecil-hills", delayMs: 20_000 },
+  "/studios/kings-park": { studio: "kings-park", delayMs: 20_000 },
 };
 const OPEN_EVENT = "reformd:offer-open";
 
@@ -66,6 +67,10 @@ export function IntroPopup() {
 
   const show = useCallback(() => {
     if (excluded || store.suppressed()) return;
+    // Never cover the page's own $49 form while it's open or someone is typing
+    const inlineForm = document.getElementById("claim");
+    if (inlineForm && inlineForm.offsetParent !== null) return;
+    if (document.activeElement?.matches("input, textarea, select")) return;
     setOpen(true);
     void trackGa("offer_popup_open", { trigger: "auto", page_path: pathname });
   }, [excluded, pathname]);

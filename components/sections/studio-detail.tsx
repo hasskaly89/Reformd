@@ -2,12 +2,18 @@ import Link from "next/link";
 
 import { FirstVisit } from "@/components/sections/first-visit";
 import { InstagramFeed } from "@/components/sections/instagram-feed";
-import { StudioOfferButton } from "@/components/sections/studio-offer-button";
+import { ClaimLinkFallback } from "@/components/sections/studio-offer-button";
 import { StudioOfferSheet } from "@/components/sections/studio-offer-sheet";
 import { Testimonials } from "@/components/sections/testimonials";
 import { ImageSlot } from "@/components/ui/image-slot";
 import { SectionHeading } from "@/components/ui/section-heading";
-import { CLASSPASS_RATINGS, CRECHE, FIRST_VISIT, STUDIOS, type Studio } from "@/lib/constants";
+import {
+  CLASSPASS_RATINGS,
+  CRECHE,
+  FIRST_VISIT,
+  STUDIOS,
+  type Studio,
+} from "@/lib/constants";
 import { JsonLd, studioClasses, studioFaqs, studioJsonLd } from "@/lib/seo";
 
 export function StudioDetail({ studio }: { studio: Studio }) {
@@ -17,12 +23,11 @@ export function StudioDetail({ studio }: { studio: Studio }) {
   const hasCreche = studio.facilities.some((f) => /creche/i.test(f));
   const facts = [
     `${FIRST_VISIT.classMinutes}-minute classes, small groups, every level welcome`,
-    hasCreche ? `Weekday creche: ${CRECHE.price} a session, free with ${CRECHE.freeWith}` : null,
+    hasCreche
+      ? `Weekday creche: ${CRECHE.price} a session, free with ${CRECHE.freeWith}`
+      : null,
   ].filter(Boolean) as string[];
   const directionsUrl = studio.mapsEmbed.replace("&output=embed", "");
-  // Cecil Hills landing (preview): desktop hero is copy + offer on the left, big
-  // studio photo on the right, no inline form; the $49 form lives in the pop-up.
-  const landing = studio.slug === "cecil-hills";
 
   return (
     <>
@@ -30,11 +35,8 @@ export function StudioDetail({ studio }: { studio: Studio }) {
 
       {/* Hero: keyword H1, proof, and the intro-offer form on the first screen */}
       <section className="bg-gradient-to-b from-cream to-cement-100/60">
-        <div
-          className={`container-tight grid pb-12 pt-4 md:pb-16 md:pt-10 lg:grid-cols-2 lg:gap-x-12 lg:gap-y-8 lg:pb-20 lg:pt-12 ${
-            landing ? "lg:grid-rows-[auto_1fr] lg:[@media(max-height:820px)]:pt-6" : ""
-          }`}
-        >
+        {/* Desktop: copy and the $49 offer (straight to checkout) on the left, the studio photo large on the right */}
+        <div className="container-tight grid pb-12 pt-4 md:pb-16 md:pt-10 lg:grid-cols-2 lg:grid-rows-[auto_1fr] lg:gap-x-12 lg:gap-y-8 lg:pb-20 lg:pt-12 lg:[@media(max-height:820px)]:pt-6">
           {/* On phones this column's children join the grid (contents) so the $49 form can sit right under the address. */}
           <div className="max-lg:contents lg:col-start-1 lg:row-start-1">
             {/* Phones: a short, wide photo of the studio first */}
@@ -47,21 +49,22 @@ export function StudioDetail({ studio }: { studio: Studio }) {
               className="mb-6 rounded-sm lg:hidden"
             />
             <p className="eyebrow">{studio.region}</p>
-            <h1
-              className={`mt-5 text-[2.125rem] min-[375px]:text-[2.5rem] sm:text-5xl md:text-6xl lg:text-[3.5rem] xl:text-6xl ${
-                landing ? "lg:[@media(max-height:820px)]:mt-3 lg:[@media(max-height:820px)]:text-5xl" : ""
-              }`}
-            >
-              Reformer Pilates in {landing ? studio.suburb.replace(/ /g, "\u00a0") : studio.suburb}
+            <h1 className="mt-5 text-[2.125rem] min-[375px]:text-[2.5rem] sm:text-5xl md:text-6xl lg:text-[3.5rem] xl:text-6xl lg:[@media(max-height:820px)]:mt-3 lg:[@media(max-height:820px)]:text-5xl">
+              Reformer Pilates in {studio.suburb.replace(/ /g, "\u00a0")}
             </h1>
             {/* Where: the first thing a "pilates near me" visitor checks */}
             <div className="mt-4 flex max-w-md items-start gap-2.5 text-base text-charcoal/85">
-              <svg aria-hidden viewBox="0 0 24 24" className="mt-1 h-4 w-4 shrink-0 fill-brown">
+              <svg
+                aria-hidden
+                viewBox="0 0 24 24"
+                className="mt-1 h-4 w-4 shrink-0 fill-brown"
+              >
                 <path d="M12 2a7 7 0 0 0-7 7c0 5.2 7 13 7 13s7-7.8 7-13a7 7 0 0 0-7-7zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5z" />
               </svg>
               <p>
                 <span className="sr-only">Address: </span>
-                {studio.address}, {studio.suburb} {studio.state} {studio.postcode}
+                {studio.address}, {studio.suburb} {studio.state}{" "}
+                {studio.postcode}
                 <a
                   href={directionsUrl}
                   target="_blank"
@@ -72,28 +75,50 @@ export function StudioDetail({ studio }: { studio: Studio }) {
                 </a>
               </p>
             </div>
-            {landing && (
-              /* Desktop: the offer right under the address, so a laptop screen shows it without scrolling */
-              <div className="mt-6 hidden lg:block [@media(max-height:820px)]:mt-4">
-                <h2 className="text-3xl [@media(max-height:820px)]:text-2xl">4 classes for $49</h2>
-                <div className="mt-4 flex flex-wrap gap-3 [@media(max-height:820px)]:mt-3">
-                  <a href={studio.mindbody.introOfferUrl} className="btn btn-primary">
-                    Buy 4 classes for $49
-                  </a>
-                  <Link href={`/schedule/${studio.slug}`} className="btn btn-outline">
-                    View timetable
-                  </Link>
-                </div>
-                <p className="mt-3 text-sm text-charcoal/75">Any class, any time. New clients only, valid 14 days from first use. No lock-in.</p>
+            {/* Desktop: the offer right under the address, so a laptop screen shows it without scrolling */}
+            <div className="mt-6 hidden lg:block [@media(max-height:820px)]:mt-4">
+              <h2 className="text-3xl [@media(max-height:820px)]:text-2xl">
+                4 classes for $49
+              </h2>
+              <div className="mt-4 flex flex-wrap gap-3 [@media(max-height:820px)]:mt-3">
+                <a
+                  href={studio.mindbody.introOfferUrl}
+                  className="btn btn-primary"
+                >
+                  Buy 4 classes for $49
+                </a>
+                <Link
+                  href={`/schedule/${studio.slug}`}
+                  className="btn btn-outline"
+                >
+                  View timetable
+                </Link>
               </div>
-            )}
-            <p className="mt-5 max-w-md text-lg text-charcoal/75 max-lg:order-2 lg:mt-4">{studio.blurb}</p>
+              <p className="mt-3 text-sm text-charcoal/75">
+                Any class, any time. New clients only, valid 14 days from first
+                use. No lock-in.
+              </p>
+            </div>
+            <p className="mt-5 max-w-md text-lg text-charcoal/75 max-lg:order-2 lg:mt-4">
+              {studio.blurb}
+            </p>
             {rating && (
-              <a href={rating.url} target="_blank" rel="noopener noreferrer" className="mt-6 inline-flex items-center gap-3 max-lg:order-2 max-lg:justify-self-start">
-                <span className="font-display text-3xl font-semibold leading-none text-brown tabular">{rating.rating}</span>
+              <a
+                href={rating.url}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="mt-6 inline-flex items-center gap-3 max-lg:order-2 max-lg:justify-self-start"
+              >
+                <span className="font-display text-3xl font-semibold leading-none text-brown tabular">
+                  {rating.rating}
+                </span>
                 <span className="text-sm leading-snug text-charcoal/80">
-                  <span aria-hidden className="text-[#E8A33D]">★★★★★</span>
-                  <span className="sr-only">{rating.rating} out of 5 stars</span>
+                  <span aria-hidden className="text-[#E8A33D]">
+                    ★★★★★
+                  </span>
+                  <span className="sr-only">
+                    {rating.rating} out of 5 stars
+                  </span>
                   <br />
                   {rating.count} ratings on ClassPass
                 </span>
@@ -101,44 +126,40 @@ export function StudioDetail({ studio }: { studio: Studio }) {
             )}
           </div>
 
-          {landing ? (
-            <>
-              {/* Phones: one button that opens the $49 pop-up */}
-              <StudioOfferButton className="max-lg:order-1" scheduleHref={`/schedule/${studio.slug}`} />
-              {/* Desktop: the studio photo, large, on the right */}
-              <ImageSlot
-                src={studio.image}
-                alt={`Inside the Reformd Pilates ${studio.suburb} reformer studio`}
-                aspect="aspect-[4/5]"
-                priority
-                sizes="(min-width: 1024px) 45vw, 100vw"
-                className="hidden rounded-sm lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:block"
-              />
-            </>
-          ) : (
-            /* $49 form: inline on desktop; on phones a Claim button under the address that opens the form in place */
-            <StudioOfferSheet studio={studio} className="max-lg:order-1 lg:col-start-2 lg:row-span-2 lg:row-start-1" />
-          )}
+          <ClaimLinkFallback />
+          {/* Phones: one Claim button; tapping it opens the form in place, then straight to checkout */}
+          <StudioOfferSheet
+            studio={studio}
+            phoneOnly
+            className="max-lg:order-1"
+          />
+          <Link
+            href={`/schedule/${studio.slug}`}
+            className="btn btn-outline mt-3 w-full max-lg:order-1 lg:hidden"
+          >
+            View timetable
+          </Link>
+          {/* Desktop: the studio photo, large, on the right */}
+          <ImageSlot
+            src={studio.image}
+            alt={`Inside the Reformd Pilates ${studio.suburb} reformer studio`}
+            aspect="aspect-[4/5]"
+            priority
+            sizes="(min-width: 1024px) 45vw, 100vw"
+            className="hidden rounded-sm lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:block"
+          />
 
           <div className="mt-8 max-lg:order-3 lg:col-start-1 lg:row-start-2 lg:mt-0">
             <ul className="grid gap-2.5 text-base text-charcoal/85">
               {facts.map((f) => (
                 <li key={f} className="flex gap-3">
-                  <span aria-hidden className="mt-0.5 text-brown">✓</span>
+                  <span aria-hidden className="mt-0.5 text-brown">
+                    ✓
+                  </span>
                   {f}
                 </li>
               ))}
             </ul>
-            {!landing && (
-              <ImageSlot
-                src={studio.image}
-                alt={`Inside the Reformd Pilates ${studio.suburb} reformer studio`}
-                aspect="aspect-[16/10]"
-                priority
-                sizes="(min-width: 1024px) 45vw, 100vw"
-                className="mt-8 hidden rounded-sm lg:block"
-              />
-            )}
           </div>
         </div>
       </section>
@@ -173,7 +194,10 @@ export function StudioDetail({ studio }: { studio: Studio }) {
               >
                 Get directions →
               </a>
-              <a href={`tel:${studio.phone.replace(/\s/g, "")}`} className="inline-flex min-h-[44px] items-center text-lg tabular text-brown">
+              <a
+                href={`tel:${studio.phone.replace(/\s/g, "")}`}
+                className="inline-flex min-h-[44px] items-center text-lg tabular text-brown"
+              >
                 {studio.phone}
               </a>
             </div>
@@ -212,7 +236,10 @@ export function StudioDetail({ studio }: { studio: Studio }) {
             eyebrow={`Classes in ${studio.suburb}`}
             title="Our classes"
             aside={
-              <Link href="/classes" className="inline-flex min-h-[44px] items-center text-sm text-brown underline-offset-4 hover:underline">
+              <Link
+                href="/classes"
+                className="inline-flex min-h-[44px] items-center text-sm text-brown underline-offset-4 hover:underline"
+              >
                 Compare all classes →
               </Link>
             }
@@ -222,7 +249,10 @@ export function StudioDetail({ studio }: { studio: Studio }) {
               <Link key={c.slug} href={`/classes#${c.slug}`} className="group">
                 <ImageSlot
                   src={c.image}
-                  alt={c.imageAlt ?? `${c.name} class at Reformd Pilates${c.imageStudio ? ` ${STUDIOS[c.imageStudio].shortName}` : ""}`}
+                  alt={
+                    c.imageAlt ??
+                    `${c.name} class at Reformd Pilates${c.imageStudio ? ` ${STUDIOS[c.imageStudio].shortName}` : ""}`
+                  }
                   aspect="aspect-[4/5]"
                   sizes="(min-width: 1024px) 16vw, (min-width: 768px) 33vw, 50vw"
                   className="rounded-sm"
@@ -251,7 +281,10 @@ export function StudioDetail({ studio }: { studio: Studio }) {
           </p>
           <ul className="mt-4 flex flex-wrap gap-2">
             {studio.nearby.map((n) => (
-              <li key={n} className="rounded-full border border-brown/20 px-4 py-1.5 text-sm">
+              <li
+                key={n}
+                className="rounded-full border border-brown/20 px-4 py-1.5 text-sm"
+              >
                 {n}
               </li>
             ))}
@@ -273,11 +306,16 @@ export function StudioDetail({ studio }: { studio: Studio }) {
               <details key={f.q} className="group py-3">
                 <summary className="flex min-h-[44px] cursor-pointer list-none items-center justify-between gap-4 py-2 text-base font-medium text-brown">
                   {f.q}
-                  <span aria-hidden className="text-xl leading-none transition-transform group-open:rotate-45">
+                  <span
+                    aria-hidden
+                    className="text-xl leading-none transition-transform group-open:rotate-45"
+                  >
                     +
                   </span>
                 </summary>
-                <p className="mt-3 text-sm leading-relaxed text-charcoal/80">{f.a}</p>
+                <p className="mt-3 text-sm leading-relaxed text-charcoal/80">
+                  {f.a}
+                </p>
               </details>
             ))}
           </div>
@@ -287,12 +325,19 @@ export function StudioDetail({ studio }: { studio: Studio }) {
       {/* CTA band: back to the form */}
       <section className="bg-brown text-cream">
         <div className="container-tight flex flex-col items-start gap-6 py-14 md:flex-row md:items-center md:justify-between">
-          <h2 className="text-3xl !text-cream md:text-4xl">Try {studio.shortName}: 4 classes for $49.</h2>
+          <h2 className="text-3xl !text-cream md:text-4xl">
+            Try {studio.shortName}: 4 classes for $49.
+          </h2>
           <div className="flex flex-wrap gap-3">
             <a href="#claim" className="btn btn-light">
               Claim my 4 classes
             </a>
-            <a href={`https://www.instagram.com/${studio.instagram}/`} target="_blank" rel="noopener noreferrer" className="btn btn-outline-light">
+            <a
+              href={`https://www.instagram.com/${studio.instagram}/`}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="btn btn-outline-light"
+            >
               Message us on Instagram
             </a>
           </div>
