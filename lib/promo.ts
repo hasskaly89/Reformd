@@ -25,8 +25,8 @@ export type PromoTerm = {
 
 export const BOXING_DAY = {
   name: "Boxing Day offer",
-  /** Offer runs to the end of 28 Dec; normal 6/12-month terms return at 12:01am 29 Dec AEDT. */
-  endsAt: "2026-12-29T00:01:00+11:00",
+  /** Ended early by the owner, 27 Dec (was planned for 12:01am 29 Dec AEDT). Banner and offer tiles are off. */
+  endsAt: "2026-12-27T12:00:00Z",
   endsLabel: "Ends 28 Dec",
   /** Owner's terms (26 Dec, relayed via the PR #8 session; confirm wording with the owner before merge). */
   /** The tile highlight: 1 free week a month for the first 4 months = 4 free weeks (weeks 1, 5, 9, 13). */
