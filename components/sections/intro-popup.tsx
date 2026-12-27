@@ -14,6 +14,20 @@ const DELAY_MS = 30_000;
 const SCROLL_TRIGGER = 0.7;
 /** Pages where people are already buying (or already see an inline offer form): never interrupt them */
 const EXCLUDED = ["/pricing", "/schedule", "/privacy", "/api", "/studios"];
+/**
+ * Studio landing pages that use the pop-up as their offer form (Cecil Hills
+ * preview). There: 20 seconds only (no scroll or exit intent), the studio is
+ * fixed, and no other studio is offered.
+ */
+const STUDIO_POPUP_PAGES: Record<string, { studio: StudioSlug; delayMs: number }> = {
+  "/studios/cecil-hills": { studio: "cecil-hills", delayMs: 20_000 },
+};
+const OPEN_EVENT = "reformd:offer-open";
+
+/** Open the offer pop-up on demand (a tapped button), even if it was closed in the last 7 days. */
+export function openOfferPopup(trigger: string) {
+  window.dispatchEvent(new CustomEvent(OPEN_EVENT, { detail: { trigger } }));
+}
 
 const store = {
   suppressed(): boolean {
@@ -40,7 +54,9 @@ export function IntroPopup() {
   const [error, setError] = useState("");
   const [studio, setStudio] = useState<StudioSlug | "">("");
   const firstField = useRef<HTMLInputElement>(null);
-  const excluded = EXCLUDED.some((p) => pathname.startsWith(p));
+  const studioPage = STUDIO_POPUP_PAGES[pathname.replace(/\/$/, "")];
+  const excluded = !studioPage && EXCLUDED.some((p) => pathname.startsWith(p));
+  const studios = studioPage ? [STUDIOS[studioPage.studio]] : STUDIO_LIST;
 
   // Preselect the studio when the visitor is on that studio's page
   useEffect(() => {
@@ -51,12 +67,26 @@ export function IntroPopup() {
   const show = useCallback(() => {
     if (excluded || store.suppressed()) return;
     setOpen(true);
-  }, [excluded]);
+    void trackGa("offer_popup_open", { trigger: "auto", page_path: pathname });
+  }, [excluded, pathname]);
 
-  // Triggers: 30s on page, 70% scroll, or desktop exit intent. Whichever first.
+  // On demand (a tapped button): always opens
+  useEffect(() => {
+    const onOpen = (e: Event) => {
+      setStatus("idle");
+      setOpen(true);
+      void trackGa("offer_popup_open", { trigger: (e as CustomEvent).detail?.trigger ?? "button", page_path: pathname });
+    };
+    window.addEventListener(OPEN_EVENT, onOpen);
+    return () => window.removeEventListener(OPEN_EVENT, onOpen);
+  }, [pathname]);
+
+  // Triggers: 30s on page, 70% scroll, or desktop exit intent, whichever first.
+  // Studio landing pages: their own timer only.
   useEffect(() => {
     if (excluded || store.suppressed()) return;
-    const timer = window.setTimeout(show, DELAY_MS);
+    const timer = window.setTimeout(show, studioPage?.delayMs ?? DELAY_MS);
+    if (studioPage) return () => window.clearTimeout(timer);
     const onScroll = () => {
       const max = document.documentElement.scrollHeight - window.innerHeight;
       if (max > 0 && window.scrollY / max > SCROLL_TRIGGER) show();
@@ -71,7 +101,7 @@ export function IntroPopup() {
       window.removeEventListener("scroll", onScroll);
       document.removeEventListener("mouseout", onLeave);
     };
-  }, [excluded, show]);
+  }, [excluded, show, studioPage]);
 
   const close = useCallback(() => {
     setOpen(false);
@@ -163,7 +193,7 @@ export function IntroPopup() {
                 : "We couldn't send the text just now, but you can claim your 4 classes for $49 directly:"}
             </p>
             <div className="mt-6 grid gap-3">
-              {(chosen ? [chosen] : STUDIO_LIST).map((s) => (
+              {(chosen ? [chosen] : studios).map((s) => (
                 <a
                   key={s.slug}
                   href={s.mindbody.introOfferUrl}
@@ -222,6 +252,9 @@ export function IntroPopup() {
                   className="h-12 rounded-lg border border-brown/25 bg-white px-4 text-base font-normal text-charcoal outline-none focus:border-brown focus:ring-2 focus:ring-brown/20"
                 />
               </label>
+              {studioPage ? (
+                <input type="hidden" name="studio" value={studioPage.studio} />
+              ) : (
               <label className="grid gap-1.5 text-sm font-medium text-brown">
                 Studio
                 <select
@@ -241,6 +274,7 @@ export function IntroPopup() {
                   ))}
                 </select>
               </label>
+              )}
 
               {/* Honeypot: hidden from people, filled by bots */}
               <input name="company" tabIndex={-1} autoComplete="off" aria-hidden className="hidden" />
@@ -271,7 +305,7 @@ export function IntroPopup() {
               </button>
               <p className="text-center text-sm text-charcoal/70">
                 Ready now? Claim at{" "}
-                {STUDIO_LIST.map((s, i) => (
+                {studios.map((s, i) => (
                   <span key={s.slug}>
                     {i > 0 && " or "}
                     <a

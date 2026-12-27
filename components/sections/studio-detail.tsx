@@ -2,6 +2,7 @@ import Link from "next/link";
 
 import { FirstVisit } from "@/components/sections/first-visit";
 import { InstagramFeed } from "@/components/sections/instagram-feed";
+import { StudioOfferButton } from "@/components/sections/studio-offer-button";
 import { StudioOfferSheet } from "@/components/sections/studio-offer-sheet";
 import { Testimonials } from "@/components/sections/testimonials";
 import { ImageSlot } from "@/components/ui/image-slot";
@@ -19,6 +20,9 @@ export function StudioDetail({ studio }: { studio: Studio }) {
     hasCreche ? `Weekday creche: ${CRECHE.price} a session, free with ${CRECHE.freeWith}` : null,
   ].filter(Boolean) as string[];
   const directionsUrl = studio.mapsEmbed.replace("&output=embed", "");
+  // Cecil Hills landing (preview): desktop hero is copy + offer on the left, big
+  // studio photo on the right, no inline form; the $49 form lives in the pop-up.
+  const landing = studio.slug === "cecil-hills";
 
   return (
     <>
@@ -74,8 +78,24 @@ export function StudioDetail({ studio }: { studio: Studio }) {
             )}
           </div>
 
-          {/* $49 form: inline on desktop; on phones a Claim button under the address that opens the form in place */}
-          <StudioOfferSheet studio={studio} className="max-lg:order-1 lg:col-start-2 lg:row-span-2 lg:row-start-1" />
+          {landing ? (
+            <>
+              {/* Phones: one button that opens the $49 pop-up */}
+              <StudioOfferButton className="max-lg:order-1" />
+              {/* Desktop: the studio photo, large, on the right */}
+              <ImageSlot
+                src={studio.image}
+                alt={`Inside the Reformd Pilates ${studio.suburb} reformer studio`}
+                aspect="aspect-[4/5]"
+                priority
+                sizes="(min-width: 1024px) 45vw, 100vw"
+                className="hidden rounded-sm lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:block"
+              />
+            </>
+          ) : (
+            /* $49 form: inline on desktop; on phones a Claim button under the address that opens the form in place */
+            <StudioOfferSheet studio={studio} className="max-lg:order-1 lg:col-start-2 lg:row-span-2 lg:row-start-1" />
+          )}
 
           <div className="mt-8 max-lg:order-3 lg:col-start-1 lg:row-start-2 lg:mt-0">
             <ul className="grid gap-2.5 text-base text-charcoal/85">
@@ -86,14 +106,30 @@ export function StudioDetail({ studio }: { studio: Studio }) {
                 </li>
               ))}
             </ul>
-            <ImageSlot
-              src={studio.image}
-              alt={`Inside the Reformd Pilates ${studio.suburb} reformer studio`}
-              aspect="aspect-[16/10]"
-              priority
-              sizes="(min-width: 1024px) 45vw, 100vw"
-              className="mt-8 hidden rounded-sm lg:block"
-            />
+            {landing ? (
+              /* Desktop: the offer, straight to Mindbody checkout, plus the timetable */
+              <div className="mt-8 hidden lg:block">
+                <h2 className="text-3xl">4 classes for $49</h2>
+                <div className="mt-5 flex flex-wrap gap-3">
+                  <a href={studio.mindbody.introOfferUrl} className="btn btn-primary">
+                    Buy 4 classes for $49
+                  </a>
+                  <Link href={`/schedule/${studio.slug}`} className="btn btn-outline">
+                    View timetable
+                  </Link>
+                </div>
+                <p className="mt-3 text-sm text-charcoal/75">Any class, any time. New clients only, valid 14 days from first use. No lock-in.</p>
+              </div>
+            ) : (
+              <ImageSlot
+                src={studio.image}
+                alt={`Inside the Reformd Pilates ${studio.suburb} reformer studio`}
+                aspect="aspect-[16/10]"
+                priority
+                sizes="(min-width: 1024px) 45vw, 100vw"
+                className="mt-8 hidden rounded-sm lg:block"
+              />
+            )}
           </div>
         </div>
       </section>
