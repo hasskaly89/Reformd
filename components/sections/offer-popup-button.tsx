@@ -1,0 +1,27 @@
+"use client";
+
+import type { ReactNode } from "react";
+
+import { openOfferPopup } from "@/components/sections/intro-popup";
+import type { StudioSlug } from "@/lib/constants";
+
+/** A $49 offer button that opens the details form (pop-up) for one studio, instead of going straight to Mindbody. */
+export function OfferPopupButton({
+  studio,
+  trigger,
+  className = "btn btn-primary",
+  label,
+  children,
+}: {
+  studio: StudioSlug;
+  trigger: string;
+  className?: string;
+  label?: string;
+  children: ReactNode;
+}) {
+  return (
+    <button type="button" onClick={() => openOfferPopup(trigger, studio)} aria-haspopup="dialog" aria-label={label} className={className}>
+      {children}
+    </button>
+  );
+}
