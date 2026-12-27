@@ -113,6 +113,15 @@ Go/no-go: test lead per studio lands on the Recovr Leads board. **Both passed:**
 - [ ] Google Search Console (already verified in 1c): submit `https://www.reformdpilates.com.au/sitemap.xml`, then watch Pages and 404 reports daily for two weeks. Any old URL with a 404 gets a redirect in `next.config.mjs`.
 - [ ] Google Business Profiles: website links point to the matching studio page; hours match the site.
 - [ ] Monthly: compare GA4 `intro_offer_checkout` and `generate_lead` with Mindbody intro-offer sales and Recovr leads per studio. The gap between checkouts started and intro sales is the Mindbody checkout drop-off.
+- [ ] **Studio pages and home $49 buttons changed 27 Dec (PR #15). Measure for 2 weeks, both studios together, against the 2 weeks before:**
+  - What changed:
+    - Desktop studio hero: "Buy 4 classes for $49" goes straight to checkout, with no inline form.
+    - Phones: Claim opens the form in place, then goes to checkout.
+    - A 20-second offer pop-up on both studio pages, with that studio fixed.
+    - The home $49 buttons open the details form instead of Mindbody.
+  - What to compare in GA4: `offer_popup_open` (trigger), `offer_form_open`, `generate_lead`, `intro_offer_checkout`.
+  - What to compare outside GA4: Mindbody $49 sales per studio and Recovr website leads.
+  - If $49 sales drop, revert the home buttons to direct checkout first.
 - [ ] Monthly: Search Console queries vs the `CLAUDE.md` query table. Fix any query landing on the wrong page.
 - [ ] Bing Webmaster Tools: import the site from Search Console (one click), submit `/sitemap.xml`. Bing's index also feeds ChatGPT search and Copilot answers.
 - [ ] Check `/llms.txt` loads on the live domain (it's generated from `lib/constants.ts`, so it updates itself when prices or times change).
