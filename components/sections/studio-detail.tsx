@@ -32,7 +32,7 @@ export function StudioDetail({ studio }: { studio: Studio }) {
       <section className="bg-gradient-to-b from-cream to-cement-100/60">
         <div
           className={`container-tight grid pb-12 pt-4 md:pb-16 md:pt-10 lg:grid-cols-2 lg:gap-x-12 lg:gap-y-8 lg:pb-20 lg:pt-12 ${
-            landing ? "lg:[@media(max-height:820px)]:pt-6" : ""
+            landing ? "lg:grid-rows-[auto_1fr] lg:[@media(max-height:820px)]:pt-6" : ""
           }`}
         >
           {/* On phones this column's children join the grid (contents) so the $49 form can sit right under the address. */}
@@ -52,7 +52,7 @@ export function StudioDetail({ studio }: { studio: Studio }) {
                 landing ? "lg:[@media(max-height:820px)]:mt-3 lg:[@media(max-height:820px)]:text-5xl" : ""
               }`}
             >
-              Reformer Pilates in {studio.suburb}
+              Reformer Pilates in {landing ? studio.suburb.replace(/ /g, "\u00a0") : studio.suburb}
             </h1>
             {/* Where: the first thing a "pilates near me" visitor checks */}
             <div className="mt-4 flex max-w-md items-start gap-2.5 text-base text-charcoal/85">
