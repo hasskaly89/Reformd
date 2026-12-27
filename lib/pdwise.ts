@@ -108,6 +108,7 @@ async function resolveStage(cfg: Config) {
 
 export type Lead = {
   firstName: string;
+  lastName?: string;
   phone: string; // E.164
   email?: string;
   studio: Studio;
@@ -125,6 +126,7 @@ export async function pushLeadToPdWise(cfg: Config, lead: Lead): Promise<{ conta
     body: JSON.stringify({
       locationId: cfg.locationId,
       firstName: lead.firstName,
+      ...(lead.lastName ? { lastName: lead.lastName } : {}),
       phone: lead.phone,
       ...(lead.email ? { email: lead.email } : {}),
       tags,

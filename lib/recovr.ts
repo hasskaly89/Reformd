@@ -29,6 +29,8 @@ export function recovrToken(slug: string): string | null {
 
 export type RecovrLead = {
   firstName: string;
+  /** Everything after the first word of the full name; may be empty */
+  lastName?: string;
   phone: string; // E.164
   email?: string;
   studio: Studio;
@@ -54,6 +56,7 @@ export async function pushLeadToRecovr(token: string, lead: RecovrLead): Promise
     body: JSON.stringify({
       external_id: externalId,
       first_name: lead.firstName,
+      ...(lead.lastName ? { last_name: lead.lastName } : {}),
       phone: lead.phone,
       ...(lead.email ? { email: lead.email } : {}),
       submitted_at: submittedAt,

@@ -121,7 +121,10 @@ Go/no-go: test lead per studio lands on the Recovr Leads board. **Both passed:**
     - The home $49 buttons open the details form instead of Mindbody.
   - What to compare in GA4: `offer_popup_open` (trigger), `offer_form_open`, `generate_lead`, `intro_offer_checkout`.
   - What to compare outside GA4: Mindbody $49 sales per studio and Recovr website leads.
-  - If $49 sales drop, revert the home buttons to direct checkout first.
+  - Update 27 Dec (PR #18):
+    - The home $49 buttons go straight to checkout on desktop. On phones they open the form, which then goes to checkout. A $49 button tapped anywhere goes to checkout after the details.
+    - Only the timed pop-up (timer, scroll, exit) texts the link instead.
+    - All forms ask for full name. The first word goes to Recovr `first_name` (SMS greetings unchanged) and the rest to `last_name`.
 - [ ] Monthly: Search Console queries vs the `CLAUDE.md` query table. Fix any query landing on the wrong page.
 - [ ] Bing Webmaster Tools: import the site from Search Console (one click), submit `/sitemap.xml`. Bing's index also feeds ChatGPT search and Copilot answers.
 - [ ] Check `/llms.txt` loads on the live domain (it's generated from `lib/constants.ts`, so it updates itself when prices or times change).
