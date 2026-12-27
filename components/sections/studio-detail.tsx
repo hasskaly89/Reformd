@@ -30,7 +30,11 @@ export function StudioDetail({ studio }: { studio: Studio }) {
 
       {/* Hero: keyword H1, proof, and the intro-offer form on the first screen */}
       <section className="bg-gradient-to-b from-cream to-cement-100/60">
-        <div className="container-tight grid pb-12 pt-4 md:pb-16 md:pt-10 lg:grid-cols-2 lg:gap-x-12 lg:gap-y-8 lg:pb-20 lg:pt-12">
+        <div
+          className={`container-tight grid pb-12 pt-4 md:pb-16 md:pt-10 lg:grid-cols-2 lg:gap-x-12 lg:gap-y-8 lg:pb-20 lg:pt-12 ${
+            landing ? "lg:[@media(max-height:820px)]:pt-6" : ""
+          }`}
+        >
           {/* On phones this column's children join the grid (contents) so the $49 form can sit right under the address. */}
           <div className="max-lg:contents lg:col-start-1 lg:row-start-1">
             {/* Phones: a short, wide photo of the studio first */}
@@ -43,7 +47,11 @@ export function StudioDetail({ studio }: { studio: Studio }) {
               className="mb-6 rounded-sm lg:hidden"
             />
             <p className="eyebrow">{studio.region}</p>
-            <h1 className="mt-5 text-[2.125rem] min-[375px]:text-[2.5rem] sm:text-5xl md:text-6xl lg:text-[3.5rem] xl:text-6xl">
+            <h1
+              className={`mt-5 text-[2.125rem] min-[375px]:text-[2.5rem] sm:text-5xl md:text-6xl lg:text-[3.5rem] xl:text-6xl ${
+                landing ? "lg:[@media(max-height:820px)]:mt-3 lg:[@media(max-height:820px)]:text-5xl" : ""
+              }`}
+            >
               Reformer Pilates in {studio.suburb}
             </h1>
             {/* Where: the first thing a "pilates near me" visitor checks */}
@@ -64,6 +72,21 @@ export function StudioDetail({ studio }: { studio: Studio }) {
                 </a>
               </p>
             </div>
+            {landing && (
+              /* Desktop: the offer right under the address, so a laptop screen shows it without scrolling */
+              <div className="mt-6 hidden lg:block [@media(max-height:820px)]:mt-4">
+                <h2 className="text-3xl [@media(max-height:820px)]:text-2xl">4 classes for $49</h2>
+                <div className="mt-4 flex flex-wrap gap-3 [@media(max-height:820px)]:mt-3">
+                  <a href={studio.mindbody.introOfferUrl} className="btn btn-primary">
+                    Buy 4 classes for $49
+                  </a>
+                  <Link href={`/schedule/${studio.slug}`} className="btn btn-outline">
+                    View timetable
+                  </Link>
+                </div>
+                <p className="mt-3 text-sm text-charcoal/75">Any class, any time. New clients only, valid 14 days from first use. No lock-in.</p>
+              </div>
+            )}
             <p className="mt-5 max-w-md text-lg text-charcoal/75 max-lg:order-2 lg:mt-4">{studio.blurb}</p>
             {rating && (
               <a href={rating.url} target="_blank" rel="noopener noreferrer" className="mt-6 inline-flex items-center gap-3 max-lg:order-2 max-lg:justify-self-start">
@@ -106,21 +129,7 @@ export function StudioDetail({ studio }: { studio: Studio }) {
                 </li>
               ))}
             </ul>
-            {landing ? (
-              /* Desktop: the offer, straight to Mindbody checkout, plus the timetable */
-              <div className="mt-8 hidden lg:block">
-                <h2 className="text-3xl">4 classes for $49</h2>
-                <div className="mt-5 flex flex-wrap gap-3">
-                  <a href={studio.mindbody.introOfferUrl} className="btn btn-primary">
-                    Buy 4 classes for $49
-                  </a>
-                  <Link href={`/schedule/${studio.slug}`} className="btn btn-outline">
-                    View timetable
-                  </Link>
-                </div>
-                <p className="mt-3 text-sm text-charcoal/75">Any class, any time. New clients only, valid 14 days from first use. No lock-in.</p>
-              </div>
-            ) : (
+            {!landing && (
               <ImageSlot
                 src={studio.image}
                 alt={`Inside the Reformd Pilates ${studio.suburb} reformer studio`}
