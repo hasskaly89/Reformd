@@ -33,7 +33,7 @@ export function StudioOfferForm({ studio }: { studio: Studio }) {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          firstName: form.get("firstName"),
+          fullName: form.get("fullName"),
           phone: form.get("phone"),
           email: form.get("email"),
           requireEmail: true,
@@ -80,8 +80,8 @@ export function StudioOfferForm({ studio }: { studio: Studio }) {
       <form onSubmit={onSubmit} className="mt-6 grid gap-4" noValidate>
         <div className="grid gap-4 sm:grid-cols-2">
           <label className="grid gap-1.5 text-sm font-medium text-brown">
-            First name
-            <input name="firstName" required autoComplete="given-name" className={FIELD} />
+            Full name
+            <input name="fullName" required autoComplete="name" className={FIELD} />
           </label>
           <label className="grid gap-1.5 text-sm font-medium text-brown">
             Mobile
