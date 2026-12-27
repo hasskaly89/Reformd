@@ -263,14 +263,9 @@ export type TermOption = {
  * studios (25 Dec), so the term switch is live. Set a studio to false to hide it.
  * Preview deployments always show them, so the layout can be reviewed.
  */
-/**
- * Off from 27 Dec: Boxing Day ended and the normal 6/12-month contracts were switched off in
- * Mindbody for it. Turn back on once the owner confirms they're set to Sell Online again,
- * otherwise these tiles land on Mindbody's contract list.
- */
 export const LONGER_TERMS_ONLINE: Record<StudioSlug, boolean> = {
-  "cecil-hills": false,
-  "kings-park": false,
+  "cecil-hills": true,
+  "kings-park": true,
 };
 
 export const PRICING_TIERS: PricingTier[] = [
