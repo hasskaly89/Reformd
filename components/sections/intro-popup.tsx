@@ -66,6 +66,8 @@ export function IntroPopup() {
   // Opened by the timer, scroll or exit intent: text them the link instead.
   const [buying, setBuying] = useState(false);
   const firstField = useRef<HTMLInputElement>(null);
+  // The timer, scroll and exit triggers can all fire; open (and count) the automatic pop-up once per page view.
+  const autoShown = useRef(false);
   const studioPage = STUDIO_POPUP_PAGES[pathname.replace(/\/$/, "")];
   const excluded = !studioPage && EXCLUDED.some((p) => pathname.startsWith(p));
   const studios = studioPage ? [STUDIOS[studioPage.studio]] : STUDIO_LIST;
@@ -77,9 +79,10 @@ export function IntroPopup() {
   }, [pathname]);
 
   const show = useCallback(() => {
-    if (excluded || store.suppressed()) return;
+    if (autoShown.current || excluded || store.suppressed()) return;
     // Never interrupt someone typing
     if (document.activeElement?.matches("input, textarea, select")) return;
+    autoShown.current = true;
     setBuying(false);
     setOpen(true);
     void trackGa("offer_popup_open", { trigger: "auto", page_path: pathname });
@@ -105,15 +108,30 @@ export function IntroPopup() {
     // form first. Runs before the GA click listener, so a link that opens the form isn't counted as
     // a checkout; the form counts it when it sends them on. Without JavaScript, links still work.
     const onLinkClick = (e: MouseEvent) => {
-      if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
-      const a = (e.target as Element | null)?.closest?.("a[href]") as HTMLAnchorElement | null;
+      if (
+        e.defaultPrevented ||
+        e.button !== 0 ||
+        e.metaKey ||
+        e.ctrlKey ||
+        e.shiftKey ||
+        e.altKey
+      )
+        return;
+      const a = (e.target as Element | null)?.closest?.(
+        "a[href]",
+      ) as HTMLAnchorElement | null;
       if (!a || a.closest('[role="dialog"]')) return;
-      const linked = STUDIO_LIST.find((s) => s.mindbody.introOfferUrl === a.href)?.slug;
+      const linked = STUDIO_LIST.find(
+        (s) => s.mindbody.introOfferUrl === a.href,
+      )?.slug;
       const claim = a.getAttribute("href") === "#claim";
       if (!linked && !claim) return;
       e.preventDefault();
       e.stopPropagation();
-      openOfferPopup(claim ? "claim link" : `link:${window.location.pathname}`, linked);
+      openOfferPopup(
+        claim ? "claim link" : `link:${window.location.pathname}`,
+        linked,
+      );
     };
     window.addEventListener("click", onLinkClick, true);
     return () => {
@@ -193,6 +211,7 @@ export function IntroPopup() {
             content_category: form.get("studio"),
           });
           void trackGa("generate_lead", {
+            flow: buying ? "checkout" : "text link",
             form: "pop-up",
             studio: form.get("studio"),
             page_path: pathname,
@@ -210,6 +229,7 @@ export function IntroPopup() {
           content_category: form.get("studio"),
         });
         void trackGa("generate_lead", {
+          flow: buying ? "checkout" : "text link",
           form: "pop-up",
           studio: form.get("studio"),
           page_path: pathname,

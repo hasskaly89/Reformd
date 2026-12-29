@@ -3,7 +3,7 @@
 import Script from "next/script";
 import { useEffect } from "react";
 
-import { STUDIO_LIST } from "@/lib/constants";
+import { PRICING_TIERS, STUDIO_LIST } from "@/lib/constants";
 
 /**
  * Google Analytics 4. Loads only when NEXT_PUBLIC_GA4_ID is set (Production
@@ -12,8 +12,9 @@ import { STUDIO_LIST } from "@/lib/constants";
  * browser history events", on by default), so we don't send them by hand.
  *
  * Events (mark the first two as key events in GA4):
- *   generate_lead          intro-offer form or pop-up submitted (sent to PD Wise)
- *   intro_offer_checkout   heading to a studio's Mindbody intro-offer checkout
+ *   offer_popup_open       the $49 pop-up opened (trigger: a button, a link, or "auto")
+ *   generate_lead          $49 pop-up submitted (flow: "checkout" or "text link"); lead goes to Recovr
+ *   intro_offer_checkout   heading to a studio's Mindbody intro-offer checkout (value 49 AUD)
  *   mindbody_click         any other Mindbody link (timetable, pricing, login)
  *   phone_click            tap-to-call
  */
@@ -37,11 +38,19 @@ export function trackGa(event: string, params: Record<string, unknown> = {}): Pr
   });
 }
 
+/** The intro offer's price (from constants), so GA4 can total the value of checkout starts. */
+const INTRO_VALUE = Number(PRICING_TIERS.find((t) => t.group === "intro")?.price.replace(/[^0-9.]/g, "")) || undefined;
+
 const offerStudio = (href: string) => STUDIO_LIST.find((s) => s.mindbody.introOfferUrl === href)?.slug;
 
 /** The event to send when someone leaves for a studio's intro-offer checkout. */
 export function introCheckoutEvent(href: string, source: string) {
-  return trackGa("intro_offer_checkout", { studio: offerStudio(href) ?? "unknown", source, link_url: href });
+  return trackGa("intro_offer_checkout", {
+    studio: offerStudio(href) ?? "unknown",
+    source,
+    link_url: href,
+    ...(INTRO_VALUE ? { value: INTRO_VALUE, currency: "AUD" } : {}),
+  });
 }
 
 export function GoogleAnalytics() {
