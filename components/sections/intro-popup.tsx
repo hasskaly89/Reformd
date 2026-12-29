@@ -78,9 +78,7 @@ export function IntroPopup() {
 
   const show = useCallback(() => {
     if (excluded || store.suppressed()) return;
-    // Never cover the page's own $49 form while it's open or someone is typing
-    const inlineForm = document.getElementById("claim");
-    if (inlineForm && inlineForm.offsetParent !== null) return;
+    // Never interrupt someone typing
     if (document.activeElement?.matches("input, textarea, select")) return;
     setBuying(false);
     setOpen(true);
@@ -103,7 +101,25 @@ export function IntroPopup() {
       });
     };
     window.addEventListener(OPEN_EVENT, onOpen);
-    return () => window.removeEventListener(OPEN_EVENT, onOpen);
+    // Every $49 link on the site (pricing, schedule, contact, "#claim" on studio pages) opens this
+    // form first. Runs before the GA click listener, so a link that opens the form isn't counted as
+    // a checkout; the form counts it when it sends them on. Without JavaScript, links still work.
+    const onLinkClick = (e: MouseEvent) => {
+      if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+      const a = (e.target as Element | null)?.closest?.("a[href]") as HTMLAnchorElement | null;
+      if (!a || a.closest('[role="dialog"]')) return;
+      const linked = STUDIO_LIST.find((s) => s.mindbody.introOfferUrl === a.href)?.slug;
+      const claim = a.getAttribute("href") === "#claim";
+      if (!linked && !claim) return;
+      e.preventDefault();
+      e.stopPropagation();
+      openOfferPopup(claim ? "claim link" : `link:${window.location.pathname}`, linked);
+    };
+    window.addEventListener("click", onLinkClick, true);
+    return () => {
+      window.removeEventListener(OPEN_EVENT, onOpen);
+      window.removeEventListener("click", onLinkClick, true);
+    };
   }, [pathname]);
 
   // Triggers: 30s on page, 70% scroll, or desktop exit intent, whichever first.

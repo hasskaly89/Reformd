@@ -5,6 +5,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 
+import { openOfferPopup } from "@/components/sections/intro-popup";
 import { NAV_LINKS, PHONE, PHONE_HREF, SOCIAL_LINKS, STUDIO_LIST, type NavLink } from "@/lib/constants";
 
 const BOOK_ITEMS = STUDIO_LIST.map((s) => ({ label: s.shortName, href: `/schedule/${s.slug}` }));
@@ -295,13 +296,15 @@ export function SiteNav() {
             >
               Book a class
             </Link>
-            <a
-              href={studioSlug ? "#claim" : "/#intro-offer"}
+            <button
+              type="button"
+              onClick={() => openOfferPopup("booking bar", studioSlug)}
+              aria-haspopup="dialog"
               tabIndex={showBar ? 0 : -1}
               className="btn btn-sm btn-primary flex-1 px-4"
             >
               4 classes for $49
-            </a>
+            </button>
           </div>
         </div>
       )}

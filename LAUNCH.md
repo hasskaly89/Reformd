@@ -125,6 +125,7 @@ Go/no-go: test lead per studio lands on the Recovr Leads board. **Both passed:**
     - The home $49 buttons go straight to checkout on desktop. On phones they open the form, which then goes to checkout. A $49 button tapped anywhere goes to checkout after the details.
     - Only the timed pop-up (timer, scroll, exit) texts the link instead.
     - 29 Dec (PR #21): on desktop, the studio pages' top $49 button also opens the details form, then goes to checkout (it used to go straight to Mindbody).
+    - 29 Dec (PR #22, owner): every $49 offer on desktop and phone (home, studio pages, phone booking bar, pricing intro card, schedule, contact) opens the pop-up form, then goes to that studio's checkout. The in-place studio form is gone. Plain Mindbody links remain as the no-JavaScript fallback. Only the timed pop-up still texts the link.
     - All forms ask for full name. The first word goes to Recovr `first_name` (SMS greetings unchanged) and the rest to `last_name`.
 - [ ] Monthly: Search Console queries vs the `CLAUDE.md` query table. Fix any query landing on the wrong page.
 - [ ] Bing Webmaster Tools: import the site from Search Console (one click), submit `/sitemap.xml`. Bing's index also feeds ChatGPT search and Copilot answers.
