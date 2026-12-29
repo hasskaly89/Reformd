@@ -2,6 +2,7 @@ import Link from "next/link";
 
 import { FirstVisit } from "@/components/sections/first-visit";
 import { InstagramFeed } from "@/components/sections/instagram-feed";
+import { OfferPopupButton } from "@/components/sections/offer-popup-button";
 import { ClaimLinkFallback } from "@/components/sections/studio-offer-button";
 import { StudioOfferSheet } from "@/components/sections/studio-offer-sheet";
 import { Testimonials } from "@/components/sections/testimonials";
@@ -81,12 +82,10 @@ export function StudioDetail({ studio }: { studio: Studio }) {
                 4 classes for $49
               </h2>
               <div className="mt-4 flex flex-wrap gap-3 [@media(max-height:820px)]:mt-3">
-                <a
-                  href={studio.mindbody.introOfferUrl}
-                  className="btn btn-primary"
-                >
-                  Buy 4 classes for $49
-                </a>
+                {/* Opens the details form; after it, straight to this studio's Mindbody checkout */}
+                <OfferPopupButton studio={studio.slug} trigger="studio hero" formOnly>
+                  Claim 4 classes for $49
+                </OfferPopupButton>
                 <Link
                   href={`/schedule/${studio.slug}`}
                   className="btn btn-outline"
