@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 
+import { ContactForm } from "@/components/sections/contact-form";
 import { PageHero } from "@/components/sections/page-hero";
+import { contactFormEnabled } from "@/lib/contact";
 import { PHONE, PHONE_HREF, SOCIAL_LINKS, STUDIO_LIST } from "@/lib/constants";
 import { withOg } from "@/lib/meta";
 
@@ -77,6 +79,19 @@ export default function ContactPage() {
           </article>
         ))}
       </section>
+      {/* Shows once RESEND_API_KEY is set in Vercel (see lib/contact.ts) */}
+      {contactFormEnabled() && (
+        <section id="message" className="bg-cement-100/50">
+          <div className="container-tight section grid gap-8 md:grid-cols-[1fr_2fr]">
+            <div>
+              <p className="eyebrow">Message us</p>
+              <h2 className="mt-3 text-3xl md:text-4xl">Send us a message.</h2>
+              <p className="mt-3 text-charcoal/80">Questions about classes, memberships or the creche. The studio team replies by email.</p>
+            </div>
+            <ContactForm />
+          </div>
+        </section>
+      )}
     </>
   );
 }
