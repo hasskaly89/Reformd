@@ -330,7 +330,7 @@ export function StudioDetail({ studio }: { studio: Studio }) {
           </h2>
           <div className="flex flex-wrap gap-3">
             <a href="#claim" className="btn btn-light">
-              Claim my 4 classes
+              Get my 4 classes
             </a>
             <a
               href={`https://www.instagram.com/${studio.instagram}/`}
