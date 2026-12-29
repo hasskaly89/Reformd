@@ -131,3 +131,11 @@ Go/no-go: test lead per studio lands on the Recovr Leads board. **Both passed:**
 - [ ] Bing Webmaster Tools: import the site from Search Console (one click), submit `/sitemap.xml`. Bing's index also feeds ChatGPT search and Copilot answers.
 - [ ] Check `/llms.txt` loads on the live domain (it's generated from `lib/constants.ts`, so it updates itself when prices or times change).
 - [ ] Re-run the schema check after any image or page change: every JSON-LD block should parse and every image it references should load (Schema Markup Validator: validator.schema.org).
+
+## Contact form (29 Dec, PR #24)
+- [ ] **Owner, in Resend (resend.com, free plan):**
+  - [ ] create an account;
+  - [ ] add the domain `reformdpilates.com.au` and add the DNS records Resend shows. They sit on a `send` subdomain and don't touch your existing email;
+  - [ ] create an API key.
+- [ ] **In Vercel → Settings → Environment Variables (Production):** set `RESEND_API_KEY`, then redeploy. The form on `/contact#message` only appears once the key is set. It emails the chosen studio (cecilhills@ / kingspark@), with the visitor as reply-to. GA4 event: `contact_form_submit`.
+
