@@ -139,3 +139,7 @@ Go/no-go: test lead per studio lands on the Recovr Leads board. **Both passed:**
   - [ ] create an API key.
 - [ ] **In Vercel → Settings → Environment Variables (Production):** set `RESEND_API_KEY`, then redeploy. The form on `/contact#message` only appears once the key is set. It emails the chosen studio (cecilhills@ / kingspark@), with the visitor as reply-to. GA4 event: `contact_form_submit`.
 
+## Leads sheet (29 Dec)
+- [x] Created the Google Sheet "Reformd leads and purchases (from Recovr)" in the owner's Drive. The script is in `tools/leads-sheet/`.
+- [ ] Owner: make 2 read-only Recovr keys, paste the script, add the keys, run `setup`. Steps in `tools/leads-sheet/README.md`.
+
