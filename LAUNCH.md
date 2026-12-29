@@ -133,7 +133,7 @@ Go/no-go: test lead per studio lands on the Recovr Leads board. **Both passed:**
 - [ ] Re-run the schema check after any image or page change: every JSON-LD block should parse and every image it references should load (Schema Markup Validator: validator.schema.org).
 
 ## Contact form (29 Dec, PR #24)
-- [ ] **Owner, in Resend (resend.com, free plan):**
+- [ ] **Owner, in Resend (resend.com, free plan). Not started as of 29 Dec, 11:15pm. DNS is on GoDaddy:**
   - [ ] create an account;
   - [ ] add the domain `reformdpilates.com.au` and add the DNS records Resend shows. They sit on a `send` subdomain and don't touch your existing email;
   - [ ] create an API key.
@@ -141,5 +141,7 @@ Go/no-go: test lead per studio lands on the Recovr Leads board. **Both passed:**
 
 ## Leads sheet (29 Dec)
 - [x] Created the Google Sheet "Reformd leads and purchases (from Recovr)" in the owner's Drive. The script is in `tools/leads-sheet/`.
-- [ ] Owner: make 2 read-only Recovr keys, paste the script, add the keys, run `setup`. Steps in `tools/leads-sheet/README.md`.
+- [x] Owner set it up on 29 Dec 2026 with **v4** of the script (now in `tools/leads-sheet/Code.gs`). It only adds and updates rows, and only for website leads since go-live. The 571 earlier leads are in the "Old leads" tab.
+- [ ] Confirm the first automatic hourly run worked: check "Last refreshed" on the Summary tab.
+- [x] GA4: `generate_lead` and `intro_offer_checkout` were marked as key events by the owner on 29 Dec.
 

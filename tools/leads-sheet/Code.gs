@@ -1,31 +1,40 @@
 /**
- * Reformd leads sheet: every lead from Recovr (both studios) with what they bought in Mindbody since.
- * Recovr already syncs Mindbody, so this reads Recovr only. It never changes anything in Recovr or Mindbody.
+ * @OnlyCurrentDoc
  *
- * Setup (once, about 5 minutes) is in tools/leads-sheet/README.md:
- *   1. Extensions -> Apps Script, paste this file, save.
- *   2. Project Settings -> Script properties: RECOVR_KEY_CECIL_HILLS and RECOVR_KEY_KINGS_PARK
- *      (Recovr -> Account -> API, one read-only key per studio: leads:read, purchases:read,
- *      clients:read, contact_details:read).
- *   3. Run "setup" once and click Allow. It then refreshes every hour by itself.
+ * Reformd leads sheet: leads from the new website's own forms (both studios), with what they bought in Mindbody since.
+ * It only reads from Recovr. It never changes anything in Recovr or Mindbody.
  *
- * Tabs: Summary, then one tab per channel (Meta ads, Website, Social & messages, Other).
- * Each tab is rewritten on every refresh, so don't type in them; add notes in your own tab.
+ * Tabs: Summary, All Leads, Cecil Hills, Kings Park (laid out like the Tanned Co lead sheet, newest at the bottom).
+ *
+ * Only leads from the new website are added, from the day it went live (see GO_LIVE and fromNewSite).
+ * Everything that was here before that is in the "Old leads" tab, which this script never touches.
+ *
+ * Nothing is wiped:
+ *   - Rows are never deleted or cleared. New leads are added underneath.
+ *   - A cell is only updated while it still holds what this script last put there. If someone edits it, their edit stays.
+ *   - Extra columns are never touched, so add your own (e.g. Notes) to the right. Moving, sorting or filtering is fine.
+ *   - Keep the "Lead ID" column and the header names: that is how a lead is matched to its row.
+ *
+ * Setup: Script properties RECOVR_KEY_CECIL_HILLS and RECOVR_KEY_KINGS_PARK, then run "setup" once.
  */
 
 const API = 'https://retention-backend.recovr.com/v1';
 const TZ = 'Australia/Sydney';
 const DAYS_BACK = 365;
+const GO_LIVE = '2026-12-25 21:00:00'; // Sydney time. The new site replaced Squarespace at about 9:30pm that night.
 const STUDIOS = [
-  { name: 'Cecil Hills', key: 'RECOVR_KEY_CECIL_HILLS' },
-  { name: 'Kings Park', key: 'RECOVR_KEY_KINGS_PARK' },
+  { name: 'Cecil Hills', key: 'RECOVR_KEY_CECIL_HILLS', code: 'CH' },
+  { name: 'Kings Park', key: 'RECOVR_KEY_KINGS_PARK', code: 'KP' },
 ];
-const CHANNELS = ['Meta ads', 'Website', 'Social & messages', 'Other'];
+const ALL = 'All Leads';
+const SYNC = 'Sync (do not edit)'; // hidden: what the script last wrote, so it can tell a person's edit from its own
 const HEADER = [
-  'Enquired', 'Studio', 'Name', 'Mobile', 'Email', 'Channel', 'Source', 'Form / campaign', 'Ad',
-  'Status', 'Bought intro', 'Intro bought on', 'Membership', 'Membership bought on', 'Days to first purchase',
-  'Purchases since enquiry', 'What they bought', 'List price of purchases ($)',
+  'Timestamp', 'First Name', 'Last Name', 'Email', 'Phone', 'Location', 'Source', 'Status', 'Service', 'Value',
+  'Form / campaign', 'Ad', 'Recovr stage', 'Intro bought on', 'Membership', 'Membership bought on',
+  'Days to first purchase', 'Lead ID', SYNC,
 ];
+// Kept up to date as a lead moves along. Every other column is written once and only filled in if blank.
+const LIVE = ['Source', 'Status', 'Service', 'Value', 'Recovr stage', 'Intro bought on', 'Membership', 'Membership bought on', 'Days to first purchase'];
 
 function onOpen() {
   SpreadsheetApp.getUi().createMenu('Reformd').addItem('Refresh now', 'refresh').addItem('Set up hourly refresh', 'setup').addToUi();
@@ -39,118 +48,252 @@ function setup() {
 }
 
 function refresh() {
+  const lock = LockService.getScriptLock();
+  if (!lock.tryLock(1000)) return; // another refresh is running; two at once could add a lead twice
+  try {
+    refreshLocked();
+  } finally {
+    lock.releaseLock();
+  }
+}
+
+function refreshLocked() {
   const props = PropertiesService.getScriptProperties();
+  const book = SpreadsheetApp.getActiveSpreadsheet();
   const today = new Date();
-  const from = fmt(new Date(today.getTime() - (DAYS_BACK - 1) * 86400000), 'yyyy-MM-dd');
+  const yearAgo = fmt(new Date(today.getTime() - (DAYS_BACK - 1) * 86400000), 'yyyy-MM-dd');
+  const from = yearAgo > GO_LIVE.slice(0, 10) ? yearAgo : GO_LIVE.slice(0, 10);
   const to = fmt(today, 'yyyy-MM-dd');
+  const known = idsWithContact(tab(book, ALL));
   const rows = [];
   const notes = [];
+  let failed = false;
 
   STUDIOS.forEach((studio) => {
     const key = (props.getProperty(studio.key) || '').trim();
     if (!key) return notes.push(`${studio.name}: no key yet (add ${studio.key} in Script properties).`);
     try {
-      const leads = getAll(key, '/leads', { from, to, limit: 200 });
+      const all = getAll(key, '/leads', { from, to, limit: 200 });
+      const leads = all.filter(fromNewSite);
       const purchases = getAll(key, '/purchases', { sold_from: from, sold_to: to, limit: 200 });
       const byClient = {};
       purchases.forEach((p) => (byClient[p.client_id] = byClient[p.client_id] || []).push(p));
-      const contacts = contactsFor(key, leads);
-      leads.forEach((lead) => rows.push(row(studio.name, lead, byClient[lead.client_id] || [], contacts[lead.client_id] || {})));
-      notes.push(`${studio.name}: ${leads.length} leads, ${purchases.length} purchases read.`);
+      const contacts = contactsFor(key, leads.filter((l) => !known[`${studio.code}-${l.id}`]));
+      const paid = paymentsFor(key, leads.map((l) => l.client_id).filter((id, i, a) => byClient[id] && a.indexOf(id) === i), from, to);
+      leads.forEach((lead) => rows.push(row(studio, lead, byClient[lead.client_id] || [], contacts[lead.client_id] || {}, paid[lead.client_id] || [])));
+      notes.push(`${studio.name}: ${leads.length} new website leads. ${all.length - leads.length} other Recovr leads since ${from} not shown (ad pages, added by hand, etc).`);
     } catch (e) {
-      notes.push(`${studio.name}: ERROR ${e.message}`);
+      failed = true;
+      notes.push(`${studio.name}: ERROR ${e.message} (its rows are kept as they were)`);
     }
   });
 
-  rows.sort((a, b) => (a[0] < b[0] ? 1 : -1)); // newest first
-  const book = SpreadsheetApp.getActiveSpreadsheet();
-  CHANNELS.forEach((ch) => write(book, ch, [HEADER].concat(rows.filter((r) => r[5] === ch))));
-  write(book, 'Summary', summary(rows, notes), true);
+  rows.sort((a, b) => (a.Timestamp < b.Timestamp ? -1 : 1)); // oldest first, so the newest lands at the bottom
+  save(tab(book, ALL), rows);
+  STUDIOS.forEach((s) => save(tab(book, s.name), rows.filter((r) => r.Location === s.name)));
+  writeSummary(book, rows, notes, failed, from);
 }
 
-/** One sheet row for one lead. */
-function row(studioName, lead, clientPurchases, contact) {
-  const enquiredDay = lead.submitted_at ? fmt(new Date(lead.submitted_at), 'yyyy-MM-dd') : '';
+/** The new website names every form "Website ..." when it sends a lead to Recovr. Earlier ones were tests before launch. */
+function fromNewSite(lead) {
+  return /^website /i.test(lead.form_name || '') && !!lead.submitted_at && fmt(new Date(lead.submitted_at), 'yyyy-MM-dd HH:mm:ss') >= GO_LIVE;
+}
+
+/** One lead, by column name. */
+function row(studio, lead, clientPurchases, contact, payments) {
+  const enquired = lead.submitted_at ? new Date(lead.submitted_at) : null;
+  const enquiredDay = enquired ? fmt(enquired, 'yyyy-MM-dd') : '';
   const since = clientPurchases
-    .filter((p) => p.sold_on && p.sold_on >= enquiredDay)
+    .filter((p) => p.sold_on && p.sold_on >= enquiredDay && !(p.package && p.package.package_type === 'Product'))
     .sort((a, b) => (a.sold_on < b.sold_on ? -1 : 1));
   const intro = since.find((p) => p.package && (p.package.is_intro || /intro/i.test(p.package.package_type || '')));
   const member = since.find((p) => p.package && /member/i.test(p.package.package_type || ''));
-  const first = since[0];
-  const answers = lead.answers || {};
-  const pick = (re) => Object.keys(answers).filter((k) => re.test(k)).map((k) => answers[k])[0] || '';
-  return [
-    lead.submitted_at ? fmt(new Date(lead.submitted_at), 'yyyy-MM-dd HH:mm') : '',
-    studioName,
-    lead.name || contact.name || '',
-    contact.phone || pick(/phone|mobile/i),
-    contact.email || pick(/e-?mail/i),
-    channel(lead),
-    lead.source || '',
-    lead.form_name || lead.campaign_name || '',
-    lead.ad_name || '',
-    { new: 'New', visited: 'Visited', member: 'Member' }[lead.status] || lead.status || '',
-    intro ? 'Yes' : 'No',
-    intro ? intro.sold_on : '',
-    member ? member.package.name : '',
-    member ? member.sold_on : '',
-    first && enquiredDay ? Math.round((Date.parse(first.sold_on) - Date.parse(enquiredDay)) / 86400000) : '',
-    since.length,
-    since.map((p) => `${p.package ? p.package.name : 'Package'} (${p.sold_on})`).join('; '),
-    since.reduce((sum, p) => sum + (typeof p.list_price === 'number' ? p.list_price : 0), 0) || '',
-  ];
+  const name = (lead.name || contact.name || '').trim();
+  const cut = name.indexOf(' ');
+  return {
+    Timestamp: enquired ? fmt(enquired, 'yyyy-MM-dd HH:mm:ss') : '',
+    'First Name': cut < 0 ? name : name.slice(0, cut),
+    'Last Name': cut < 0 ? '' : name.slice(cut + 1).trim(),
+    Email: typedEmail(lead) || contact.email || '',
+    Phone: typedPhone(lead) || contact.phone || '',
+    Location: studio.name,
+    Source: channel(lead),
+    Status: since.length || lead.status === 'member' ? 'Purchased' : 'Pending',
+    Service: since.map((p) => `${(p.package && p.package.name) || 'Package'} (${p.sold_on})`).join('; '),
+    Value: since.length ? Math.round(payments.filter((p) => p.date >= enquiredDay).reduce((sum, p) => sum + p.amount, 0) * 100) / 100 : '',
+    'Form / campaign': lead.form_name || lead.campaign_name || cameFrom(lead),
+    Ad: lead.ad_name || '',
+    'Recovr stage': { new: 'New', visited: 'Visited', member: 'Member' }[lead.status] || lead.status || '',
+    'Intro bought on': intro ? intro.sold_on : '',
+    Membership: member ? member.package.name || 'Membership' : '',
+    'Membership bought on': member ? member.sold_on : '',
+    'Days to first purchase': since[0] && enquiredDay ? Math.round((Date.parse(since[0].sold_on) - Date.parse(enquiredDay)) / 86400000) : '',
+    'Lead ID': `${studio.code}-${lead.id}`,
+    person: `${studio.code}-${lead.client_id || 'lead' + lead.id}`, // not a column: lets the Summary count someone who enquired twice once
+  };
+}
+
+/** The number and email exactly as the person typed them on the form. */
+function typed(lead, question, looksRight) {
+  const a = lead.answers || {};
+  const k = Object.keys(a).find((q) => question.test(q) && looksRight(String(a[q] || '')));
+  return k ? String(a[k]).trim() : '';
+}
+function typedPhone(lead) {
+  return typed(lead, /phone|mobile|number/i, (v) => v.replace(/\D/g, '').length >= 8 && !/[a-z@]/i.test(v));
+}
+function typedEmail(lead) {
+  return typed(lead, /e-?mail/i, (v) => /\S@\S/.test(v));
 }
 
 function channel(lead) {
   const src = lead.source || '';
   if (/^website/i.test(lead.form_name || '')) return 'Website';
+  if (/^meta ad/i.test(lead.form_name || '')) return 'Meta ads'; // the website's Meta ad landing pages
   if (lead.ad_traced || src === 'meta_lead_form' || src === 'click_to_message') return 'Meta ads';
   if (/^(instagram|facebook)_/.test(src) || src === 'message_enquiry') return 'Social & messages';
   return 'Other';
 }
 
-/** Summary tab: per channel and studio, last 12 months and last 30 days. */
-function summary(rows, notes) {
-  const cutoff30 = fmt(new Date(Date.now() - 29 * 86400000), 'yyyy-MM-dd');
-  const out = [['Reformd leads, from Recovr (Mindbody purchases synced by Recovr)', '', '', '', '', '', ''],
-    ['Last refreshed', fmt(new Date(), 'd MMM yyyy, h:mm a'), '', '', '', '', ''], ['', '', '', '', '', '', '']];
-  [['Last 12 months', ''], ['Last 30 days', cutoff30]].forEach(([title, since]) => {
-    out.push([title, 'Studio', 'Leads', 'Bought intro', 'Visited', 'Became member', 'Lead to member %']);
-    CHANNELS.concat(['All channels']).forEach((ch) => {
-      ['Cecil Hills', 'Kings Park', 'Both'].forEach((st) => {
-        const r = rows.filter((x) => (ch === 'All channels' || x[5] === ch) && (st === 'Both' || x[1] === st) && (!since || x[0].slice(0, 10) >= since));
-        if (!r.length && st !== 'Both') return;
-        const members = r.filter((x) => x[9] === 'Member').length;
-        out.push([ch, st, r.length, r.filter((x) => x[10] === 'Yes').length, r.filter((x) => x[9] !== 'New').length, members, r.length ? Math.round((members / r.length) * 1000) / 10 : 0]);
-      });
-    });
-    out.push(['', '', '', '', '', '', '']);
-  });
-  out.push(['Notes', '', '', '', '', '', '']);
-  notes.forEach((n) => out.push([n, '', '', '', '', '', '']));
-  out.push(['"Visited" counts visitors and members. Prices are Mindbody list prices, not what was paid.', '', '', '', '', '', '']);
+/** Recovr's own word for where a lead came from, when it has no form or campaign name. */
+function cameFrom(lead) {
+  const src = lead.source === 'manual' ? 'added by hand or CSV import' : (lead.source || '').replace(/_/g, ' ');
+  return src ? `Recovr: ${src}${lead.backfilled ? ' (imported history)' : ''}` : '';
+}
+
+/** The tab, made if missing. Only adds headers that aren't there; never clears anything. */
+function tab(book, name) {
+  let sh = book.getSheetByName(name);
+  const isNew = !sh;
+  if (isNew) sh = book.insertSheet(name, book.getSheets().length);
+  const width = sh.getLastColumn();
+  const have = width ? sh.getRange(1, 1, 1, width).getValues()[0].map((h) => String(h).trim()) : [];
+  const missing = HEADER.filter((h) => have.indexOf(h) < 0);
+  if (missing.length) {
+    const short = width + missing.length - sh.getMaxColumns();
+    if (short > 0) sh.insertColumnsAfter(sh.getMaxColumns(), short);
+    sh.getRange(1, width + 1, 1, missing.length).setValues([missing]).setFontWeight('bold');
+  }
+  if (isNew) {
+    sh.setFrozenRows(1);
+    sh.hideColumns(HEADER.indexOf(SYNC) + 1);
+    sh.getRange('A2:A').setNumberFormat('dd/mm/yyyy hh:mm');
+    const status = sh.getRange('H2:H');
+    sh.setConditionalFormatRules([['Purchased', '#d4edbc', '#11734b'], ['Pending', '#e6e6e6', '#3c4043'], ['Lost', '#ffcfc9', '#b10202']].map(([text, back, font]) =>
+      SpreadsheetApp.newConditionalFormatRule().whenTextEqualTo(text).setBackground(back).setFontColor(font).setRanges([status]).build()));
+  }
+  return sh;
+}
+
+function readTab(sh) {
+  const data = sh.getDataRange().getValues();
+  const col = {};
+  data[0].forEach((h, i) => { const n = String(h).trim(); if (HEADER.indexOf(n) >= 0 && !(n in col)) col[n] = i; });
+  return { data, col };
+}
+
+/** Leads already in the sheet with an email or phone, so their client record isn't looked up again. */
+function idsWithContact(sh) {
+  const { data, col } = readTab(sh);
+  const out = {};
+  data.slice(1).forEach((r) => { if (r[col['Lead ID']] && (r[col.Email] || r[col.Phone])) out[r[col['Lead ID']]] = true; });
   return out;
 }
 
-function write(book, name, values, first) {
-  const sh = book.getSheetByName(name) || book.insertSheet(name, first ? 0 : book.getSheets().length);
-  sh.clearContents();
-  if (values.length) sh.getRange(1, 1, values.length, values[0].length).setValues(values);
-  if (!first) {
-    sh.setFrozenRows(1);
-    sh.getRange(1, 1, 1, values[0].length).setFontWeight('bold');
-  }
+/** Updates the leads already there, adds the new ones underneath. */
+function save(sh, rows) {
+  const { data, col } = readTab(sh);
+  const at = {};
+  let last = 0; // last row with anything in it (an unticked checkbox doesn't count)
+  data.forEach((r, i) => {
+    if (r.some((v) => v !== '' && v !== false)) last = i;
+    const id = i && r[col['Lead ID']];
+    if (id && !(id in at)) at[id] = i;
+  });
+  const fresh = [];
+  const edits = [];
+  rows.forEach((r) => {
+    const i = at[r['Lead ID']];
+    if (i === undefined) return fresh.push(r);
+    const now = data[i];
+    let was = {};
+    try { was = JSON.parse(now[col[SYNC]] || '{}'); } catch (e) {}
+    const changes = HEADER.filter((h) => {
+      if (h === SYNC || r[h] === '') return false;
+      const cell = now[col[h]];
+      if (cell === '') return !(h in was); // blank and never filled by the script; if someone blanked it, leave it
+      return LIVE.indexOf(h) >= 0 && String(cell) === String(h === 'Source' && was[h] === 1 ? 'Other' : was[h]) && String(cell) !== String(r[h]);
+    });
+    if (changes.length) edits.push({ r, i, was, changes });
+  });
+  // Skip any lead that is no longer on its row (someone may have just sorted the tab). The next refresh does it.
+  const idsNow = edits.length ? sh.getRange(1, col['Lead ID'] + 1, data.length, 1).getValues() : [];
+  edits.filter((e) => idsNow[e.i][0] === e.r['Lead ID']).forEach(({ r, i, was, changes }) => {
+    changes.forEach((h) => { was[h] = r[h]; sh.getRange(i + 1, col[h] + 1).setValue(cellValue(h, r[h])); });
+    sh.getRange(i + 1, col[SYNC] + 1).setValue(JSON.stringify(was));
+  });
+  if (!fresh.length) return;
+
+  const start = last + 2;
+  const short = start + fresh.length - 1 - sh.getMaxRows();
+  if (short > 0) sh.insertRowsAfter(sh.getMaxRows(), short);
+  // Lead ID goes in last: a half-finished write is then never mistaken for a finished one.
+  HEADER.filter((h) => h !== 'Lead ID').concat(['Lead ID']).forEach((h) => {
+    sh.getRange(start, col[h] + 1, fresh.length, 1).setValues(fresh.map((r) => [h === SYNC ? JSON.stringify(synced(r)) : cellValue(h, r[h])]));
+  });
 }
 
-/** Contact details from the client record, for leads whose answers don't carry them. */
+function synced(r) {
+  const out = {};
+  HEADER.forEach((h) => { if (h !== SYNC && h !== 'Lead ID' && r[h] !== '') out[h] = LIVE.indexOf(h) >= 0 ? r[h] : 1; });
+  return out;
+}
+
+/** Leading apostrophe = plain text in Sheets: keeps the 0 on mobiles and stops typed text running as a formula. */
+function cellValue(h, v) {
+  return typeof v === 'string' && v !== '' && h !== 'Timestamp' ? "'" + v : v;
+}
+
+/** Summary tab: always the same cells (A1:H...), so nothing beside or below it is touched. */
+function writeSummary(book, rows, notes, failed, from) {
+  const sh = book.getSheetByName('Summary') || book.insertSheet('Summary', 0);
+  const out = summary(rows, from);
+  const filled = sh.getRange(1, 1).getValue() !== '';
+  // If a studio couldn't be read the counts would be short, so keep the last good ones and only update the notes.
+  if (!failed || !filled) sh.getRange(1, 1, out.length, 8).setValues(out);
+  const foot = [['Notes'], [`Last tried ${fmt(new Date(), 'd MMM yyyy, h:mm a')}`]].concat(notes.map((n) => [n]),
+    [['"Visited" counts visitors and members. Value and Paid are the sales Mindbody marked as paid since the person enquired. Blank Value = no purchase found.']]);
+  sh.getRange(out.length + 1, 1, foot.length, 1).setValues(foot);
+}
+
+function summary(rows, from) {
+  const cutoff30 = fmt(new Date(Date.now() - 29 * 86400000), 'yyyy-MM-dd');
+  const blank = ['', '', '', '', '', '', '', ''];
+  const out = [['Reformd leads from the new website (Mindbody purchases synced by Recovr)', '', '', '', '', '', '', ''],
+    ['Last refreshed', fmt(new Date(), 'd MMM yyyy, h:mm a'), '', '', '', '', '', ''], blank];
+  [[`Since ${from}`, ''], ['Last 30 days', cutoff30]].forEach(([title, since]) => {
+    out.push([title, 'Studio', 'Leads', 'Bought intro', 'Visited', 'Became member', 'Lead to member %', 'Paid ($)']);
+    STUDIOS.map((s) => s.name).concat(['Both']).forEach((st) => {
+      const r = rows.filter((x) => (st === 'Both' || x.Location === st) && (!since || x.Timestamp.slice(0, 10) >= since));
+      const members = r.filter((x) => x['Recovr stage'] === 'Member').length;
+      const paid = {}; // once per person
+      r.forEach((x) => (paid[x.person] = Math.max(paid[x.person] || 0, x.Value || 0)));
+      out.push(['Website', st, r.length, r.filter((x) => x['Intro bought on']).length, r.filter((x) => x['Recovr stage'] !== 'New').length, members, r.length ? Math.round((members / r.length) * 1000) / 10 : 0, Object.keys(paid).reduce((sum, k) => sum + paid[k], 0)]);
+    });
+    out.push(blank);
+  });
+  return out;
+}
+
+/** Contact details from the client record, only for leads who didn't type both on the form. */
 function contactsFor(key, leads) {
   const ids = [];
   leads.forEach((l) => {
-    const a = JSON.stringify(l.answers || {});
-    if (l.client_id && ids.indexOf(l.client_id) < 0 && !(/@/.test(a) && /\d{8}/.test(a))) ids.push(l.client_id);
+    if (l.client_id && ids.indexOf(l.client_id) < 0 && !(typedPhone(l) && typedEmail(l))) ids.push(l.client_id);
   });
   const out = {};
   for (let i = 0; i < ids.length; i += 40) {
+    if (i) Utilities.sleep(4500); // Recovr allows 600 requests a minute per key
     const batch = ids.slice(i, i + 40);
     const res = UrlFetchApp.fetchAll(batch.map((id) => req(key, `/clients/${id}`)));
     res.forEach((r, j) => {
@@ -158,6 +301,29 @@ function contactsFor(key, leads) {
         const c = JSON.parse(r.getContentText()).data || {};
         out[batch[j]] = { name: c.name, phone: c.phone, email: c.email };
       }
+    });
+  }
+  return out;
+}
+
+/**
+ * What each buyer paid, by client. Recovr gets no list price for most of our packages, so this is the amount on
+ * Mindbody's own sale records ("paid" ones), which includes each weekly membership payment as it goes through.
+ */
+function paymentsFor(key, ids, from, to) {
+  const out = {};
+  const url = (id, cursor) => `/payments?client_id=${id}&status=paid&from=${from}&to=${to}&limit=200` + (cursor ? `&cursor=${encodeURIComponent(cursor)}` : '');
+  for (let i = 0; i < ids.length; i += 40) {
+    if (i) Utilities.sleep(4500);
+    const batch = ids.slice(i, i + 40);
+    UrlFetchApp.fetchAll(batch.map((id) => req(key, url(id)))).forEach((r, j) => {
+      let body = r.getResponseCode() === 200 ? JSON.parse(r.getContentText()) : call(key, url(batch[j]));
+      let all = body.data || [];
+      while (body.next_cursor) {
+        body = call(key, url(batch[j], body.next_cursor));
+        all = all.concat(body.data || []);
+      }
+      out[batch[j]] = all.filter((p) => p.status === 'paid' && p.kind !== 'derived' && p.date);
     });
   }
   return out;
@@ -173,6 +339,7 @@ function getAll(key, path, params) {
     cursor = body.next_cursor;
     if (!cursor) break;
   }
+  if (cursor) throw new Error(`too many pages on ${path}; not everything was read.`);
   return all;
 }
 

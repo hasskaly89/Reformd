@@ -1,48 +1,38 @@
 # Reformd leads sheet (Google Sheets + Recovr)
 
-Google Sheet: **Reformd leads and purchases (from Recovr)** in the owner's Drive.
-It fills itself every hour from Recovr. Recovr already syncs Mindbody, so the sheet shows each lead's status and what they bought in Mindbody after enquiring.
-It only reads. It changes nothing in Recovr or Mindbody, and the website is not involved.
+Google Sheet: **Reformd leads and purchases (from Recovr)** in the owner's Drive. It's live and refreshes every hour.
+`Code.gs` here is **v4**, the version running in the sheet. Never paste an older version: v1 cleared the tabs on every refresh.
 
-## Tabs
-- **Summary:** for each channel and studio, over the last 12 months and the last 30 days:
-  - leads;
-  - leads who bought the intro;
-  - leads who visited;
-  - leads who became members;
-  - the lead-to-member %.
-  It also shows the time of the last refresh and any errors.
-- **Meta ads, Website, Social & messages, Other:** one row per enquiry, newest first. Each row has:
-  - when they enquired, the studio, name, mobile and email;
-  - source, form or campaign, and ad;
-  - status (New, Visited or Member);
-  - whether they bought the intro, and when;
-  - membership and when it was bought;
-  - days to first purchase;
-  - everything bought since enquiring, and its list price.
+## What it shows
+- **Leads included:** only leads from the new website's own forms, from go-live onwards.
+  - Go-live was 25 Dec 2026 at about 9:30pm Sydney time. The script's cutoff, `GO_LIVE`, is 9:00pm.
+  - It recognises website leads because their Recovr form name starts with **"Website"**.
+  - Leads from Point Dot's Meta ad pages (chintro and kpintro) are not included.
+- **Tabs:**
+  - **All Leads**, **Cecil Hills** and **Kings Park**: one row per enquiry, newest at the bottom.
+  - **Summary**: counts per studio, since go-live and for the last 30 days.
+  - **Old leads**: the 571 leads from before go-live. The script never touches this tab.
+- **Columns:** Timestamp, First Name, Last Name, Email, Phone, Location, Source, Status (Purchased or Pending), Service (what they bought), Value, Form / campaign, Ad, Recovr stage, intro and membership dates, Days to first purchase, Lead ID, plus a hidden Sync column.
+- **Phone and email** are kept exactly as the person typed them, as plain text.
+- **Value** is the sale records Mindbody marked as paid since the enquiry, from Recovr's `/payments`. These records don't prove the money actually cleared.
 
-## Channel rules
-- **Website:** the Recovr form name starts with "Website" (the site's $49 pop-up).
-- **Meta ads:** Recovr traced the lead to a Meta ad, or it came from a Meta lead form or a click-to-message ad.
-- **Social & messages:** Instagram or Facebook comments and DMs, and new people who messaged the studio.
-- **Other:** everything else, such as manual entries, CSV imports, booking-system profiles and webhooks.
+## It never wipes anything
+- Rows are never deleted or cleared. New leads are added underneath.
+- A cell is only updated while it still holds what the script last wrote there, so staff edits stay.
+- Add your own columns, such as Notes, to the right. Moving, sorting and filtering are fine.
+- **Keep the "Lead ID" column and the header names.** They're how the script matches each lead to its row.
 
-## Setup (once, about 5 minutes)
-1. **In Recovr, make one read-only key per studio:** Account → API → new key. Tick only these permissions:
-   - `leads:read`
-   - `purchases:read`
-   - `clients:read`
-   - `contact_details:read`
+## Website dependency
+`lib/recovr.ts` sends every website lead to Recovr with `source_label: "Website <form>"`. The sheet looks for that "Website" prefix.
+If those labels are ever renamed, change `fromNewSite()` and `channel()` in `Code.gs` at the same time. Otherwise new leads stop appearing in the sheet.
 
-   Do this once at Cecil Hills and once at Kings Park. Don't reuse the website's keys.
-2. **Paste the script:** open the sheet, then Extensions → Apps Script. Delete what's there, paste `Code.gs`, and Save.
-3. **Add the keys:** Project Settings (gear) → Script properties → Add:
-   - `RECOVR_KEY_CECIL_HILLS` = the Cecil Hills key
-   - `RECOVR_KEY_KINGS_PARK` = the Kings Park key
-4. **Start it:** back in the editor, choose `setup` and press Run. Google asks for permission: choose your account, then Allow. If Google warns that the app isn't verified, click Advanced, then "Go to (project)", because it's your own script.
-5. **Check it worked:** the tabs fill in and Summary shows "Last refreshed". From then on it refreshes every hour. There's also a "Reformd → Refresh now" menu in the sheet.
+## Setup (already done 29 Dec 2026)
+- **Recovr keys:** one read-only personal key per studio, made under Recovr → Account → API, with these 4 permissions:
+  - `leads:read`
+  - `purchases:read`
+  - `clients:read`
+  - `contact_details:read`
 
-## Notes
-- The sheet holds names, phones and emails. Keep it private, and share it only with staff who need it.
-- Prices are Mindbody list prices, not what was actually paid, because Recovr doesn't report discounts.
-- If Summary shows an error such as "missing a permission (403)", recreate that studio's key with the four permissions above.
+  They're stored in Apps Script → Project Settings → Script properties as `RECOVR_KEY_CECIL_HILLS` and `RECOVR_KEY_KINGS_PARK`. The website's own Recovr keys are separate and must not be changed.
+- **Hourly refresh:** `setup` was run once to create it. The sheet also has a "Reformd → Refresh now" menu.
+- **If a studio shows an ERROR** in the Summary notes, that studio's rows are left exactly as they were. Fix the key or its permissions, then use Refresh now.
