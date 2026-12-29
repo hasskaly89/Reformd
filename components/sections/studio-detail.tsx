@@ -3,8 +3,6 @@ import Link from "next/link";
 import { FirstVisit } from "@/components/sections/first-visit";
 import { InstagramFeed } from "@/components/sections/instagram-feed";
 import { OfferPopupButton } from "@/components/sections/offer-popup-button";
-import { ClaimLinkFallback } from "@/components/sections/studio-offer-button";
-import { StudioOfferSheet } from "@/components/sections/studio-offer-sheet";
 import { Testimonials } from "@/components/sections/testimonials";
 import { ImageSlot } from "@/components/ui/image-slot";
 import { SectionHeading } from "@/components/ui/section-heading";
@@ -83,7 +81,7 @@ export function StudioDetail({ studio }: { studio: Studio }) {
               </h2>
               <div className="mt-4 flex flex-wrap gap-3 [@media(max-height:820px)]:mt-3">
                 {/* Opens the details form; after it, straight to this studio's Mindbody checkout */}
-                <OfferPopupButton studio={studio.slug} trigger="studio hero" formOnly>
+                <OfferPopupButton studio={studio.slug} trigger="studio hero">
                   Claim 4 classes for $49
                 </OfferPopupButton>
                 <Link
@@ -125,13 +123,13 @@ export function StudioDetail({ studio }: { studio: Studio }) {
             )}
           </div>
 
-          <ClaimLinkFallback />
-          {/* Phones: one Claim button; tapping it opens the form in place, then straight to checkout */}
-          <StudioOfferSheet
-            studio={studio}
-            phoneOnly
-            className="max-lg:order-1"
-          />
+          {/* Phones: one Claim button; it opens the details form, then straight to checkout */}
+          <div className="mt-5 max-lg:order-1 lg:hidden">
+            <OfferPopupButton studio={studio.slug} trigger="studio hero" className="btn btn-primary w-full">
+              4 classes for $49 · Claim <span aria-hidden>→</span>
+            </OfferPopupButton>
+            <p className="mt-2 text-center text-xs text-charcoal/70">New clients only · any class · 14 days from first use</p>
+          </div>
           <Link
             href={`/schedule/${studio.slug}`}
             className="btn btn-outline mt-3 w-full max-lg:order-1 lg:hidden"
@@ -328,9 +326,9 @@ export function StudioDetail({ studio }: { studio: Studio }) {
             Try {studio.shortName}: 4 classes for $49.
           </h2>
           <div className="flex flex-wrap gap-3">
-            <a href="#claim" className="btn btn-light">
+            <OfferPopupButton studio={studio.slug} trigger="studio closing band" className="btn btn-light">
               Claim my 4 classes
-            </a>
+            </OfferPopupButton>
             <a
               href={`https://www.instagram.com/${studio.instagram}/`}
               target="_blank"
