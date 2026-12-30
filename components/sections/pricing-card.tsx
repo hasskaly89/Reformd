@@ -11,7 +11,7 @@ export type PricingCardOption = {
   href: string;
   /** e.g. "Save 13%" against the shortest term */
   save?: string;
-  /** A limited-time label shown above the price, e.g. "Boxing Day offer" */
+  /** A limited-time label shown above the price, e.g. "New Year offer" */
   badge?: string;
   /** A short offer line shown in a box under the price, e.g. "4 weeks free" */
   highlight?: string;

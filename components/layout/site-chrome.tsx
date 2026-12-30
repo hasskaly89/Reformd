@@ -3,7 +3,6 @@
 import { usePathname } from "next/navigation";
 
 import { FeedbackButton } from "@/components/layout/feedback-button";
-import { PromoBanner } from "@/components/layout/promo-banner";
 import { SiteFooter } from "@/components/layout/site-footer";
 import { SiteNav } from "@/components/layout/site-nav";
 import { IntroPopup } from "@/components/sections/intro-popup";
@@ -22,7 +21,6 @@ export function SiteChrome({ children }: { children: React.ReactNode }) {
 
   return (
     <>
-      <PromoBanner />
       <SiteNav />
       <main className="flex-1">{children}</main>
       <SiteFooter />

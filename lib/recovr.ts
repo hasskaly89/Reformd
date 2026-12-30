@@ -60,6 +60,8 @@ export async function pushLeadToRecovr(token: string, lead: RecovrLead): Promise
       phone: lead.phone,
       ...(lead.email ? { email: lead.email } : {}),
       submitted_at: submittedAt,
+      // The owner's Google leads sheet (tools/leads-sheet/Code.gs) finds website leads by this "Website" prefix.
+      // Renaming it means updating fromNewSite() and channel() there too.
       source_label: `Website ${form}`,
       fields: {
         Offer: "Intro offer: 4 classes for $49",

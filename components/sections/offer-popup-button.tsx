@@ -3,12 +3,11 @@
 import type { ReactNode } from "react";
 
 import { openOfferPopup } from "@/components/sections/intro-popup";
-import { STUDIOS, type StudioSlug } from "@/lib/constants";
+import type { StudioSlug } from "@/lib/constants";
 
 /**
- * A $49 offer button for one studio.
- * Desktop: straight to that studio's Mindbody intro checkout (GA4 tracks the click as intro_offer_checkout).
- * Phones: opens the details form (pop-up), which then goes straight to the same checkout.
+ * A $49 offer button for one studio, on every screen size: opens the details
+ * form (pop-up), which then goes straight to that studio's Mindbody checkout.
  */
 export function OfferPopupButton({
   studio,
@@ -24,19 +23,8 @@ export function OfferPopupButton({
   children: ReactNode;
 }) {
   return (
-    <>
-      <a
-        href={STUDIOS[studio].mindbody.introOfferUrl}
-        target="_blank"
-        rel="noopener noreferrer"
-        aria-label={label}
-        className={`${className} max-lg:hidden`}
-      >
-        {children}
-      </a>
-      <button type="button" onClick={() => openOfferPopup(trigger, studio)} aria-haspopup="dialog" aria-label={label} className={`${className} lg:hidden`}>
-        {children}
-      </button>
-    </>
+    <button type="button" onClick={() => openOfferPopup(trigger, studio)} aria-haspopup="dialog" aria-label={label} className={className}>
+      {children}
+    </button>
   );
 }
