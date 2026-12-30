@@ -53,8 +53,8 @@ const KINGS: IntroV2Content = {
       alt: "A member in a lunge on a reformer",
     },
     {
-      src: "/images/shoot/first-visit-welcome.jpg",
-      alt: "Members checking in at the Reformd front desk",
+      src: "/images/shoot/intro-group.jpg",
+      alt: "Members posing together on reformers after class",
     },
   ],
   closer: {
