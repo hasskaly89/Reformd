@@ -6,8 +6,10 @@
  *
  * Tabs: Summary, All Leads, Cecil Hills, Kings Park (laid out like the Tanned Co lead sheet, newest at the bottom).
  *
- * Only leads from the new website are added, from the day it went live (see GO_LIVE and fromNewSite).
- * Everything that was here before that is in the "Old leads" tab, which this script never touches.
+ * Those tabs only get leads from the new website, from the day it went live (see GO_LIVE and fromNewSite).
+ * "Since 1 Nov" has every Recovr lead from 1 November (Meta ad pages, website, added by hand, imported history),
+ * with fewer columns: when, name, phone, email, studio, source, intro, membership, value.
+ * The "Old leads" tab is a snapshot from before; this script never touches it.
  *
  * Nothing is wiped:
  *   - Rows are never deleted or cleared. New leads are added underneath.
@@ -27,6 +29,8 @@ const STUDIOS = [
   { name: 'Kings Park', key: 'RECOVR_KEY_KINGS_PARK', code: 'KP' },
 ];
 const ALL = 'All Leads';
+const NOV = 'Since 1 Nov';
+const NOV_FROM = '2026-11-01';
 const SYNC = 'Sync (do not edit)'; // hidden: what the script last wrote, so it can tell a person's edit from its own
 const HEADER = [
   'Timestamp', 'First Name', 'Last Name', 'Email', 'Phone', 'Location', 'Source', 'Status', 'Service', 'Value',
@@ -35,6 +39,12 @@ const HEADER = [
 ];
 // Kept up to date as a lead moves along. Every other column is written once and only filled in if blank.
 const LIVE = ['Source', 'Status', 'Service', 'Value', 'Recovr stage', 'Intro bought on', 'Membership', 'Membership bought on', 'Days to first purchase'];
+const FULL = { header: HEADER, live: LIVE };
+// The short tab. Lead ID and Sync are hidden but must stay: they match each lead to its row.
+const SHORT = {
+  header: ['Lead came in', 'Name', 'Phone', 'Email', 'Studio', 'Source', 'Bought intro', 'Membership', 'Value', 'Lead ID', SYNC],
+  live: ['Source', 'Bought intro', 'Membership', 'Value'],
+};
 
 function onOpen() {
   SpreadsheetApp.getUi().createMenu('Reformd').addItem('Refresh now', 'refresh').addItem('Set up hourly refresh', 'setup').addToUi();
@@ -63,9 +73,12 @@ function refreshLocked() {
   const today = new Date();
   const yearAgo = fmt(new Date(today.getTime() - (DAYS_BACK - 1) * 86400000), 'yyyy-MM-dd');
   const from = yearAgo > GO_LIVE.slice(0, 10) ? yearAgo : GO_LIVE.slice(0, 10);
+  const since = yearAgo > NOV_FROM ? yearAgo : NOV_FROM; // read from here: covers both the website tabs and "Since 1 Nov"
   const to = fmt(today, 'yyyy-MM-dd');
-  const known = idsWithContact(tab(book, ALL));
+  const known = idsWithContact(tab(book, ALL, FULL), FULL);
+  const knownNov = idsWithContact(tab(book, NOV, SHORT), SHORT);
   const rows = [];
+  const novRows = [];
   const notes = [];
   let failed = false;
 
@@ -73,24 +86,33 @@ function refreshLocked() {
     const key = (props.getProperty(studio.key) || '').trim();
     if (!key) return notes.push(`${studio.name}: no key yet (add ${studio.key} in Script properties).`);
     try {
-      const all = getAll(key, '/leads', { from, to, limit: 200 });
+      const all = getAll(key, '/leads', { from: since, to, limit: 200 });
       const leads = all.filter(fromNewSite);
-      const purchases = getAll(key, '/purchases', { sold_from: from, sold_to: to, limit: 200 });
+      // Every lead since 1 Nov, except the website's test leads from before it went live.
+      const novLeads = all.filter((l) => !/^website /i.test(l.form_name || '') || fromNewSite(l));
+      const purchases = getAll(key, '/purchases', { sold_from: since, sold_to: to, limit: 200 });
       const byClient = {};
       purchases.forEach((p) => (byClient[p.client_id] = byClient[p.client_id] || []).push(p));
-      const contacts = contactsFor(key, leads.filter((l) => !known[`${studio.code}-${l.id}`]));
-      const paid = paymentsFor(key, leads.map((l) => l.client_id).filter((id, i, a) => byClient[id] && a.indexOf(id) === i), from, to);
-      leads.forEach((lead) => rows.push(row(studio, lead, byClient[lead.client_id] || [], contacts[lead.client_id] || {}, paid[lead.client_id] || [])));
-      notes.push(`${studio.name}: ${leads.length} new website leads. ${all.length - leads.length} other Recovr leads since ${from} not shown (ad pages, added by hand, etc).`);
+      const id = (l) => `${studio.code}-${l.id}`;
+      const contacts = contactsFor(key, novLeads.filter((l) => !knownNov[id(l)] || (fromNewSite(l) && !known[id(l)])));
+      const paid = paymentsFor(key, novLeads.map((l) => l.client_id).filter((c, i, a) => byClient[c] && a.indexOf(c) === i), since, to);
+      const make = (lead) => row(studio, lead, byClient[lead.client_id] || [], contacts[lead.client_id] || {}, paid[lead.client_id] || []);
+      leads.forEach((lead) => rows.push(make(lead)));
+      novLeads.forEach((lead) => novRows.push(shortRow(make(lead))));
+      const ads = novLeads.filter((l) => channel(l) === 'Meta ads').length;
+      notes.push(`${studio.name}: ${leads.length} new website leads. ${novLeads.length} leads since ${since} in "${NOV}" (${ads} from Meta ads).`);
     } catch (e) {
       failed = true;
       notes.push(`${studio.name}: ERROR ${e.message} (its rows are kept as they were)`);
     }
   });
 
-  rows.sort((a, b) => (a.Timestamp < b.Timestamp ? -1 : 1)); // oldest first, so the newest lands at the bottom
-  save(tab(book, ALL), rows);
-  STUDIOS.forEach((s) => save(tab(book, s.name), rows.filter((r) => r.Location === s.name)));
+  const oldestFirst = (a, b) => (a.Timestamp < b.Timestamp ? -1 : 1); // so the newest lands at the bottom
+  rows.sort(oldestFirst);
+  novRows.sort(oldestFirst);
+  save(tab(book, ALL, FULL), rows, FULL);
+  STUDIOS.forEach((s) => save(tab(book, s.name, FULL), rows.filter((r) => r.Location === s.name), FULL));
+  save(tab(book, NOV, SHORT), novRows, SHORT);
   writeSummary(book, rows, notes, failed, from);
 }
 
@@ -133,6 +155,24 @@ function row(studio, lead, clientPurchases, contact, payments) {
   };
 }
 
+/** The same lead for the "Since 1 Nov" tab. */
+function shortRow(r) {
+  const member = r.Membership ? `Yes: ${r.Membership} (${r['Membership bought on']})` : r['Recovr stage'] === 'Member' ? 'Yes (Recovr says member)' : 'No';
+  return {
+    Timestamp: r.Timestamp, // for sorting only
+    'Lead came in': r.Timestamp,
+    Name: [r['First Name'], r['Last Name']].filter(Boolean).join(' '),
+    Phone: r.Phone,
+    Email: r.Email,
+    Studio: r.Location,
+    Source: r.Source,
+    'Bought intro': r['Intro bought on'] ? `Yes (${r['Intro bought on']})` : 'No',
+    Membership: member,
+    Value: r.Value,
+    'Lead ID': r['Lead ID'],
+  };
+}
+
 /** The number and email exactly as the person typed them on the form. */
 function typed(lead, question, looksRight) {
   const a = lead.answers || {};
@@ -162,7 +202,8 @@ function cameFrom(lead) {
 }
 
 /** The tab, made if missing. Only adds headers that aren't there; never clears anything. */
-function tab(book, name) {
+function tab(book, name, layout) {
+  const HEADER = layout.header;
   let sh = book.getSheetByName(name);
   const isNew = !sh;
   if (isNew) sh = book.insertSheet(name, book.getSheets().length);
@@ -178,31 +219,40 @@ function tab(book, name) {
     sh.setFrozenRows(1);
     sh.hideColumns(HEADER.indexOf(SYNC) + 1);
     sh.getRange('A2:A').setNumberFormat('dd/mm/yyyy hh:mm');
-    const status = sh.getRange('H2:H');
-    sh.setConditionalFormatRules([['Purchased', '#d4edbc', '#11734b'], ['Pending', '#e6e6e6', '#3c4043'], ['Lost', '#ffcfc9', '#b10202']].map(([text, back, font]) =>
-      SpreadsheetApp.newConditionalFormatRule().whenTextEqualTo(text).setBackground(back).setFontColor(font).setRanges([status]).build()));
+    if (layout === SHORT) {
+      sh.hideColumns(HEADER.indexOf('Lead ID') + 1);
+      sh.getRange('I2:I').setNumberFormat('$#,##0.00');
+      const yes = sh.getRange('G2:H');
+      sh.setConditionalFormatRules([SpreadsheetApp.newConditionalFormatRule().whenTextStartsWith('Yes').setBackground('#d4edbc').setFontColor('#11734b').setRanges([yes]).build()]);
+    } else {
+      const status = sh.getRange('H2:H');
+      sh.setConditionalFormatRules([['Purchased', '#d4edbc', '#11734b'], ['Pending', '#e6e6e6', '#3c4043'], ['Lost', '#ffcfc9', '#b10202']].map(([text, back, font]) =>
+        SpreadsheetApp.newConditionalFormatRule().whenTextEqualTo(text).setBackground(back).setFontColor(font).setRanges([status]).build()));
+    }
   }
   return sh;
 }
 
-function readTab(sh) {
+function readTab(sh, layout) {
   const data = sh.getDataRange().getValues();
   const col = {};
-  data[0].forEach((h, i) => { const n = String(h).trim(); if (HEADER.indexOf(n) >= 0 && !(n in col)) col[n] = i; });
+  data[0].forEach((h, i) => { const n = String(h).trim(); if (layout.header.indexOf(n) >= 0 && !(n in col)) col[n] = i; });
   return { data, col };
 }
 
 /** Leads already in the sheet with an email or phone, so their client record isn't looked up again. */
-function idsWithContact(sh) {
-  const { data, col } = readTab(sh);
+function idsWithContact(sh, layout) {
+  const { data, col } = readTab(sh, layout);
   const out = {};
   data.slice(1).forEach((r) => { if (r[col['Lead ID']] && (r[col.Email] || r[col.Phone])) out[r[col['Lead ID']]] = true; });
   return out;
 }
 
 /** Updates the leads already there, adds the new ones underneath. */
-function save(sh, rows) {
-  const { data, col } = readTab(sh);
+function save(sh, rows, layout) {
+  const HEADER = layout.header;
+  const LIVE = layout.live;
+  const { data, col } = readTab(sh, layout);
   const at = {};
   let last = 0; // last row with anything in it (an unticked checkbox doesn't count)
   data.forEach((r, i) => {
@@ -239,19 +289,19 @@ function save(sh, rows) {
   if (short > 0) sh.insertRowsAfter(sh.getMaxRows(), short);
   // Lead ID goes in last: a half-finished write is then never mistaken for a finished one.
   HEADER.filter((h) => h !== 'Lead ID').concat(['Lead ID']).forEach((h) => {
-    sh.getRange(start, col[h] + 1, fresh.length, 1).setValues(fresh.map((r) => [h === SYNC ? JSON.stringify(synced(r)) : cellValue(h, r[h])]));
+    sh.getRange(start, col[h] + 1, fresh.length, 1).setValues(fresh.map((r) => [h === SYNC ? JSON.stringify(synced(r, layout)) : cellValue(h, r[h])]));
   });
 }
 
-function synced(r) {
+function synced(r, layout) {
   const out = {};
-  HEADER.forEach((h) => { if (h !== SYNC && h !== 'Lead ID' && r[h] !== '') out[h] = LIVE.indexOf(h) >= 0 ? r[h] : 1; });
+  layout.header.forEach((h) => { if (h !== SYNC && h !== 'Lead ID' && r[h] !== '') out[h] = layout.live.indexOf(h) >= 0 ? r[h] : 1; });
   return out;
 }
 
 /** Leading apostrophe = plain text in Sheets: keeps the 0 on mobiles and stops typed text running as a formula. */
 function cellValue(h, v) {
-  return typeof v === 'string' && v !== '' && h !== 'Timestamp' ? "'" + v : v;
+  return typeof v === 'string' && v !== '' && h !== 'Timestamp' && h !== 'Lead came in' ? "'" + v : v;
 }
 
 /** Summary tab: always the same cells (A1:H...), so nothing beside or below it is touched. */
