@@ -310,7 +310,7 @@ function writeSummary(book, rows, notes, failed, from) {
   // If a studio couldn't be read the counts would be short, so keep the last good ones and only update the notes.
   if (!failed || !filled) sh.getRange(1, 1, out.length, 8).setValues(out);
   const foot = [['Notes'], [`Last tried ${fmt(new Date(), 'd MMM yyyy, h:mm a')}`]].concat(notes.map((n) => [n]),
-    [['"Visited" counts visitors and members. Value and Paid are the sales Mindbody marked as paid since the person enquired. Blank Value = no purchase found.']]);
+    [['Counts are people: someone who enquired twice counts once. "Visited" counts visitors and members. Value and Paid are the sales Mindbody marked as paid since the person enquired. Blank Value = no purchase found.']]);
   sh.getRange(out.length + 1, 1, foot.length, 1).setValues(foot);
 }
 
@@ -323,10 +323,13 @@ function summary(rows, from) {
     out.push([title, 'Studio', 'Leads', 'Bought intro', 'Visited', 'Became member', 'Lead to member %', 'Paid ($)']);
     STUDIOS.map((s) => s.name).concat(['Both']).forEach((st) => {
       const r = rows.filter((x) => (st === 'Both' || x.Location === st) && (!since || x.Timestamp.slice(0, 10) >= since));
-      const members = r.filter((x) => x['Recovr stage'] === 'Member').length;
-      const paid = {}; // once per person
+      // Each person counts once, even if they enquired more than once.
+      const people = (test) => Object.keys(r.reduce((m, x) => (test(x) ? ((m[x.person] = 1), m) : m), {})).length;
+      const leads = people(() => true);
+      const members = people((x) => x['Recovr stage'] === 'Member');
+      const paid = {};
       r.forEach((x) => (paid[x.person] = Math.max(paid[x.person] || 0, x.Value || 0)));
-      out.push(['Website', st, r.length, r.filter((x) => x['Intro bought on']).length, r.filter((x) => x['Recovr stage'] !== 'New').length, members, r.length ? Math.round((members / r.length) * 1000) / 10 : 0, Object.keys(paid).reduce((sum, k) => sum + paid[k], 0)]);
+      out.push(['Website', st, leads, people((x) => x['Intro bought on']), people((x) => x['Recovr stage'] !== 'New'), members, leads ? Math.round((members / leads) * 1000) / 10 : 0, Object.keys(paid).reduce((sum, k) => sum + paid[k], 0)]);
     });
     out.push(blank);
   });
