@@ -10,7 +10,7 @@ Google Sheet: **Reformd leads and purchases (from Recovr)** in the owner's Drive
   - Leads from Point Dot's Meta ad pages (chintro and kpintro) are not included.
 - **Tabs:**
   - **All Leads**, **Cecil Hills** and **Kings Park**: one row per enquiry, newest at the bottom.
-  - **Summary**: counts per studio, since go-live and for the last 30 days.
+  - **Summary**: counts per studio, since go-live and for the last 30 days. Each person counts once, even if they enquired more than once.
   - **Old leads**: the 571 leads from before go-live. The script never touches this tab.
   - **Meta ads since 1 Nov**: only Meta ad leads from 1 Nov 2026, from both studios. That means the Point Dot ad pages (form name "Meta ad page: …") and Meta lead forms.
     - Columns: Lead came in, Name, Phone, Email, Studio, Bought intro (Yes with the date, or No), Membership (Yes with the package and date, or No), Value.
