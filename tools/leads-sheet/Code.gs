@@ -7,8 +7,8 @@
  * Tabs: Summary, All Leads, Cecil Hills, Kings Park (laid out like the Tanned Co lead sheet, newest at the bottom).
  *
  * Those tabs only get leads from the new website, from the day it went live (see GO_LIVE and fromNewSite).
- * "Since 1 Nov" has every Recovr lead from 1 November (Meta ad pages, website, added by hand, imported history),
- * with fewer columns: when, name, phone, email, studio, source, intro, membership, value.
+ * "Meta ads since 1 Nov" has only the Meta ad leads (Point Dot ad pages and Meta lead forms) from 1 November,
+ * with fewer columns: when, name, phone, email, studio, intro, membership, value.
  * The "Old leads" tab is a snapshot from before; this script never touches it.
  *
  * Nothing is wiped:
@@ -29,7 +29,7 @@ const STUDIOS = [
   { name: 'Kings Park', key: 'RECOVR_KEY_KINGS_PARK', code: 'KP' },
 ];
 const ALL = 'All Leads';
-const NOV = 'Since 1 Nov';
+const NOV = 'Meta ads since 1 Nov';
 const NOV_FROM = '2026-11-01';
 const SYNC = 'Sync (do not edit)'; // hidden: what the script last wrote, so it can tell a person's edit from its own
 const HEADER = [
@@ -40,10 +40,10 @@ const HEADER = [
 // Kept up to date as a lead moves along. Every other column is written once and only filled in if blank.
 const LIVE = ['Source', 'Status', 'Service', 'Value', 'Recovr stage', 'Intro bought on', 'Membership', 'Membership bought on', 'Days to first purchase'];
 const FULL = { header: HEADER, live: LIVE };
-// The short tab. Lead ID and Sync are hidden but must stay: they match each lead to its row.
+// The Meta tab. Lead ID and Sync are hidden but must stay: they match each lead to its row.
 const SHORT = {
-  header: ['Lead came in', 'Name', 'Phone', 'Email', 'Studio', 'Source', 'Bought intro', 'Membership', 'Value', 'Lead ID', SYNC],
-  live: ['Source', 'Bought intro', 'Membership', 'Value'],
+  header: ['Lead came in', 'Name', 'Phone', 'Email', 'Studio', 'Bought intro', 'Membership', 'Value', 'Lead ID', SYNC],
+  live: ['Bought intro', 'Membership', 'Value'],
 };
 
 function onOpen() {
@@ -73,7 +73,7 @@ function refreshLocked() {
   const today = new Date();
   const yearAgo = fmt(new Date(today.getTime() - (DAYS_BACK - 1) * 86400000), 'yyyy-MM-dd');
   const from = yearAgo > GO_LIVE.slice(0, 10) ? yearAgo : GO_LIVE.slice(0, 10);
-  const since = yearAgo > NOV_FROM ? yearAgo : NOV_FROM; // read from here: covers both the website tabs and "Since 1 Nov"
+  const since = yearAgo > NOV_FROM ? yearAgo : NOV_FROM; // read from here: covers both the website tabs and the Meta tab
   const to = fmt(today, 'yyyy-MM-dd');
   const known = idsWithContact(tab(book, ALL, FULL), FULL);
   const knownNov = idsWithContact(tab(book, NOV, SHORT), SHORT);
@@ -88,19 +88,18 @@ function refreshLocked() {
     try {
       const all = getAll(key, '/leads', { from: since, to, limit: 200 });
       const leads = all.filter(fromNewSite);
-      // Every lead since 1 Nov, except the website's test leads from before it went live.
-      const novLeads = all.filter((l) => !/^website /i.test(l.form_name || '') || fromNewSite(l));
+      // Only Meta ad leads go in the Meta tab.
+      const novLeads = all.filter((l) => channel(l) === 'Meta ads');
       const purchases = getAll(key, '/purchases', { sold_from: since, sold_to: to, limit: 200 });
       const byClient = {};
       purchases.forEach((p) => (byClient[p.client_id] = byClient[p.client_id] || []).push(p));
       const id = (l) => `${studio.code}-${l.id}`;
-      const contacts = contactsFor(key, novLeads.filter((l) => !knownNov[id(l)] || (fromNewSite(l) && !known[id(l)])));
-      const paid = paymentsFor(key, novLeads.map((l) => l.client_id).filter((c, i, a) => byClient[c] && a.indexOf(c) === i), since, to);
+      const contacts = contactsFor(key, leads.filter((l) => !known[id(l)]).concat(novLeads.filter((l) => !knownNov[id(l)])));
+      const paid = paymentsFor(key, leads.concat(novLeads).map((l) => l.client_id).filter((c, i, a) => byClient[c] && a.indexOf(c) === i), since, to);
       const make = (lead) => row(studio, lead, byClient[lead.client_id] || [], contacts[lead.client_id] || {}, paid[lead.client_id] || []);
       leads.forEach((lead) => rows.push(make(lead)));
       novLeads.forEach((lead) => novRows.push(shortRow(make(lead))));
-      const ads = novLeads.filter((l) => channel(l) === 'Meta ads').length;
-      notes.push(`${studio.name}: ${leads.length} new website leads. ${novLeads.length} leads since ${since} in "${NOV}" (${ads} from Meta ads).`);
+      notes.push(`${studio.name}: ${leads.length} new website leads. ${novLeads.length} Meta ad leads since ${since} in "${NOV}".`);
     } catch (e) {
       failed = true;
       notes.push(`${studio.name}: ERROR ${e.message} (its rows are kept as they were)`);
@@ -155,7 +154,7 @@ function row(studio, lead, clientPurchases, contact, payments) {
   };
 }
 
-/** The same lead for the "Since 1 Nov" tab. */
+/** The same lead for the Meta tab. */
 function shortRow(r) {
   const member = r.Membership ? `Yes: ${r.Membership} (${r['Membership bought on']})` : r['Recovr stage'] === 'Member' ? 'Yes (Recovr says member)' : 'No';
   return {
@@ -165,7 +164,6 @@ function shortRow(r) {
     Phone: r.Phone,
     Email: r.Email,
     Studio: r.Location,
-    Source: r.Source,
     'Bought intro': r['Intro bought on'] ? `Yes (${r['Intro bought on']})` : 'No',
     Membership: member,
     Value: r.Value,
@@ -221,8 +219,8 @@ function tab(book, name, layout) {
     sh.getRange('A2:A').setNumberFormat('dd/mm/yyyy hh:mm');
     if (layout === SHORT) {
       sh.hideColumns(HEADER.indexOf('Lead ID') + 1);
-      sh.getRange('I2:I').setNumberFormat('$#,##0.00');
-      const yes = sh.getRange('G2:H');
+      sh.getRange('H2:H').setNumberFormat('$#,##0.00');
+      const yes = sh.getRange('F2:G');
       sh.setConditionalFormatRules([SpreadsheetApp.newConditionalFormatRule().whenTextStartsWith('Yes').setBackground('#d4edbc').setFontColor('#11734b').setRanges([yes]).build()]);
     } else {
       const status = sh.getRange('H2:H');
