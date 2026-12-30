@@ -12,19 +12,11 @@ Google Sheet: **Reformd leads and purchases (from Recovr)** in the owner's Drive
   - **All Leads**, **Cecil Hills** and **Kings Park**: one row per enquiry, newest at the bottom.
   - **Summary**: counts per studio, since go-live and for the last 30 days.
   - **Old leads**: the 571 leads from before go-live. The script never touches this tab.
-  - **Since 1 Nov**: every Recovr lead from 1 Nov 2026, from both studios and all channels: Meta ad pages (Point Dot), website, added by hand and imported history. Pre-launch website test leads are left out.
-    - Short columns: Lead came in, Name, Phone, Email, Studio, Source, Bought intro (Yes with date, or No), Membership (Yes with package and date, or No), Value.
+  - **Meta ads since 1 Nov**: only Meta ad leads from 1 Nov 2026, from both studios. That means the Point Dot ad pages (form name "Meta ad page: …") and Meta lead forms.
+    - Columns: Lead came in, Name, Phone, Email, Studio, Bought intro (Yes with the date, or No), Membership (Yes with the package and date, or No), Value.
     - Lead ID and Sync are hidden columns. Don't delete them: the script uses them to match each lead to its row.
-    - Recovr only holds what it was given. Kings Park leads start in December, when Recovr was connected there. Cecil Hills includes the imported history.
-- **Columns:** Timestamp, First Name, Last Name, Email, Phone, Location, Source, Status (Purchased or Pending), Service (what they bought), Value, Form / campaign, Ad, Recovr stage, intro and membership dates, Days to first purchase, Lead ID, plus a hidden Sync column.
-- **Phone and email** are kept exactly as the person typed them, as plain text.
-- **Value** is the sale records Mindbody marked as paid since the enquiry, from Recovr's `/payments`. These records don't prove the money actually cleared.
-
-## It never wipes anything
-- Rows are never deleted or cleared. New leads are added underneath.
-- A cell is only updated while it still holds what the script last wrote there, so staff edits stay.
-- Add your own columns, such as Notes, to the right. Moving, sorting and filtering are fine.
-- **Keep the "Lead ID" column and the header names.** They're how the script matches each lead to its row.
+    - Recovr only holds what it was sent. Kings Park Meta leads start in December, when the ad pages were connected to Recovr.
+  - Website leads stay in All Leads and the studio tabs. Leads added by hand or imported are only in Old leads.
 
 ## Updating the script in the sheet
 In the sheet, go to Extensions → Apps Script. Replace all of `Code.gs` with this file, then Save.
