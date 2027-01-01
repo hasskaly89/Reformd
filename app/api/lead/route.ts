@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 
 import { STUDIOS, type StudioSlug } from "@/lib/constants";
+import { cameFrom, cleanAttribution } from "@/lib/attribution";
 import { normaliseAuMobile, normaliseEmail } from "@/lib/lead";
 import { pdwiseConfig, pushLeadToPdWise } from "@/lib/pdwise";
 import { pushLeadToRecovr, recovrToken } from "@/lib/recovr";
@@ -84,6 +85,7 @@ export async function POST(req: Request) {
 
   const studio = STUDIOS[body.studio];
   const page = typeof body.page === "string" ? body.page.slice(0, 200) : "";
+  const tags = cleanAttribution(body.cameFrom);
   const offerUrl =
     process.env[
       `INTRO_OFFER_SMS_URL_${studio.slug.toUpperCase().replace("-", "_")}`
@@ -101,6 +103,7 @@ export async function POST(req: Request) {
         studio,
         offerUrl,
         page,
+        tags,
       });
       return NextResponse.json({ ok: true });
     } catch (err) {
@@ -150,6 +153,8 @@ export async function POST(req: Request) {
     offer_url: offerUrl,
     source: "website-popup",
     page,
+    came_from: cameFrom(tags),
+    ad_tags: tags,
     sms_consent: true,
     submitted_at: new Date().toISOString(),
   };
