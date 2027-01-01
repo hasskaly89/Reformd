@@ -15,6 +15,7 @@
  * Docs: https://retention-backend.recovr.com/v1/docs
  */
 
+import { cameFrom, type Attribution } from "@/lib/attribution";
 import type { Studio } from "@/lib/constants";
 
 const API = process.env.RECOVR_API_BASE || "https://retention-backend.recovr.com/v1";
@@ -36,6 +37,8 @@ export type RecovrLead = {
   studio: Studio;
   offerUrl: string;
   page: string;
+  /** Ad tags from the visit (utm_*, fbclid, gclid), already cleaned */
+  tags?: Attribution;
 };
 
 /** Add the lead in Recovr. Throws on failure, so the caller can fall back. */
@@ -69,6 +72,12 @@ export async function pushLeadToRecovr(token: string, lead: RecovrLead): Promise
         "Website page": lead.page || "/",
         "Offer link": lead.offerUrl,
         "SMS and email consent": "Yes, ticked on the website form",
+        // Where they came from. The sheet and Recovr reports can split "Meta ad" from other website leads.
+        // source_label above stays the same, so Recovr workflows keyed on it are unaffected.
+        "Came from": cameFrom(lead.tags || {}),
+        ...(lead.tags?.utm_campaign ? { "Ad campaign": lead.tags.utm_campaign } : {}),
+        ...(lead.tags?.utm_content ? { "Ad": lead.tags.utm_content } : {}),
+        ...(lead.tags?.landing_page ? { "Landing page": lead.tags.landing_page } : {}),
       },
     }),
     signal: AbortSignal.timeout(10_000),

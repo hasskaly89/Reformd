@@ -9,6 +9,7 @@ import {
   trackGa,
 } from "@/components/layout/google-analytics";
 import { trackMeta } from "@/components/layout/meta-pixel";
+import { readAttribution, rememberAttribution } from "@/lib/attribution";
 import { STUDIO_LIST, STUDIOS, type StudioSlug } from "@/lib/constants";
 
 const STORAGE_KEY = "reformd-intro-popup";
@@ -73,6 +74,11 @@ export function IntroPopup() {
   const studios = studioPage ? [STUDIOS[studioPage.studio]] : STUDIO_LIST;
 
   // Preselect the studio when the visitor is on that studio's page
+  // Keep the ad tags (utm_*, fbclid, gclid) of the visit, so the lead can say where the person came from.
+  useEffect(() => {
+    rememberAttribution();
+  }, [pathname]);
+
   useEffect(() => {
     const match = STUDIO_LIST.find((s) => pathname.includes(s.slug));
     if (match) setStudio(match.slug);
@@ -200,6 +206,7 @@ export function IntroPopup() {
           consent: form.get("consent") === "on",
           company: form.get("company"),
           page: pathname,
+          cameFrom: readAttribution(),
         }),
       });
       const data = await res.json().catch(() => ({}));

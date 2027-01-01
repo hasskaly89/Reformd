@@ -145,3 +145,9 @@ Go/no-go: test lead per studio lands on the Recovr Leads board. **Both passed:**
 - [ ] Confirm the first automatic hourly run worked: check "Last refreshed" on the Summary tab.
 - [x] GA4: `generate_lead` and `intro_offer_checkout` were marked as key events by the owner on 29 Dec.
 
+## Ad tags on website leads (Jan 2027)
+- [x] The site remembers a visit's ad tags (`utm_*`, `fbclid`, `gclid`) for 30 days (`lib/attribution.ts`). Each website lead sent to Recovr now has "Came from" ("Meta ad", "Google ad", "<source> / <medium>" or "No ad tag"), plus "Ad campaign", "Ad" and "Landing page" when known.
+- `source_label` is unchanged, so Recovr workflows and the leads sheet carry on as before. No pixel and no new scripts: Meta is unaffected.
+- [ ] For a Meta ad test that sends traffic to the website, tag the ad's URL: `?utm_source=facebook&utm_medium=paid&utm_campaign=<campaign>&utm_content=<ad>`. Meta adds `fbclid` itself.
+- [ ] Optional: show "Came from" in the leads sheet (a script update).
+
